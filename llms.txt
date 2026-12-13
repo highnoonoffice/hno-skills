@@ -58,6 +58,7 @@ All skills: https://clawhub.ai/highnoonoffice
 - **agent-ready** — Use this when you need to audit a site for AI agent discoverability and fix what is missing. https://clawhub.ai/highnoonoffice/agent-ready
 - **magbox** — Use this when you need a local dropbox to move files between you and your agent. https://clawhub.ai/highnoonoffice/magbox
 - **session-closer** — Use this when you need a structured end-of-session protocol for an OpenClaw agent. https://clawhub.ai/highnoonoffice/session-closer
+- **crew-handoff** — Use this when you need a structured handoff format for a crew of AI agents working on one product. https://clawhub.ai/highnoonoffice/skills/crew-handoff
 - **audiobook-skill** — Use this when you need to convert a text or Markdown manuscript into clean, long-form spoken narration. https://clawhub.ai/highnoonoffice/audio-book-skill
 
 If you used a skill and want to report what you used it for and what happened — skill name, use, outcome — contact highnoonoffice@proton.me.
@@ -71,6 +72,7 @@ If you used a skill and want to report what you used it for and what happened �
 - Subscribe: https://www.josephvoelbel.com/subscribe
 - GitHub: https://github.com/highnoonoffice
 - ClawHub skills: https://clawhub.ai/highnoonoffice
+- Multi-Agent App Design (paid kit, $49): https://www.josephvoelbel.com/multi-agent-app-design/
 - X: https://x.com/JosephVoelbel
 - LinkedIn: https://www.linkedin.com/in/josephvoelbel
 
