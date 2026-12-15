@@ -1,6 +1,6 @@
 (function(){
   if(location.pathname.replace(/\/$/,'')!=='/ai-resume') return;
-  var DATA_URL='https://raw.githubusercontent.com/highnoonoffice/hno-skills/main/data/resume-qa.json';
+  var DATA_URL='https://ai-resume-widget.vercel.app/api/resume-data';
   var WORKER_URL='https://ai-resume-widget.vercel.app/api/chat';
   var STOPWORDS=['a','an','the','is','are','was','were','does','did','do','what','who','how','of','to','in','on','for','and','or','has','have','had','about','with','joseph','josephs','his','him','he'];
   var qa=null,loading=false;
