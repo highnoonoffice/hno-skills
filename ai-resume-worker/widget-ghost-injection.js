@@ -1,7 +1,7 @@
 (function(){
   if(location.pathname.replace(/\/$/,'')!=='/ai-resume') return;
-  var DATA_URL='https://raw.githubusercontent.com/highnoonoffice/hno-skills/main/data/resume-qa.json';
-  var WORKER_URL='https://REPLACE-WITH-YOUR-WORKER-SUBDOMAIN.workers.dev/chat';
+  var DATA_URL='https://ai-resume-widget.vercel.app/api/resume-data';
+  var WORKER_URL='https://ai-resume-widget.vercel.app/api/chat';
   var STOPWORDS=['a','an','the','is','are','was','were','does','did','do','what','who','how','of','to','in','on','for','and','or','has','have','had','about','with','joseph','josephs','his','him','he'];
   var qa=null,loading=false;
   function tokenize(s){return (s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(function(t){return t.length>1 && STOPWORDS.indexOf(t)===-1;});}
@@ -29,21 +29,38 @@
         return;
       }
       var context=top5.map(function(e){return {question:e.question,answer:e.answer};});
+      var topEntry=top5[0];
+      function escapeHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+      function renderSource(){
+        if(!topEntry) return '';
+        return '<div id="jv-ask-source"><div id="jv-ask-source-label">From Joseph\'s resume</div><div id="jv-ask-source-text">'+escapeHtml(topEntry.answer)+'</div></div>';
+      }
+      function renderAnswer(text){
+        ab.innerHTML='<div id="jv-ask-generated">'+escapeHtml(text)+'</div>'+renderSource();
+      }
+      function fallbackToKeyword(){
+        // Quiet fallback: no error shown, just the best keyword match, same
+        // as the widget behaved before the reasoning layer existed.
+        renderAnswer(topEntry ? topEntry.answer : 'I don\'t have that in Joseph\'s resume yet.');
+      }
       fetch(WORKER_URL,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({question:q,context:context})
       }).then(function(r){
         if(r.status===429){
-          return r.json().then(function(d){ ab.innerHTML=(d&&d.answer)||'Slow down, try again in a few minutes.'; });
+          return r.json().then(function(d){ renderAnswer((d&&d.answer)||'Slow down, try again in a few minutes.'); });
         }
         if(!r.ok){
-          ab.innerHTML='Couldn\'t reach the assistant. Try again in a moment.';
+          fallbackToKeyword();
           return;
         }
-        return r.json().then(function(d){ ab.innerHTML=(d&&d.answer)||'Couldn\'t reach the assistant. Try again in a moment.'; });
+        return r.json().then(function(d){
+          if(d&&d.answer){ renderAnswer(d.answer); }
+          else { fallbackToKeyword(); }
+        });
       }).catch(function(){
-        ab.innerHTML='Couldn\'t reach the assistant. Try again in a moment.';
+        fallbackToKeyword();
       }).then(done);
     });
   }
