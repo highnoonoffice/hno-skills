@@ -80,3 +80,109 @@ test('Maria 1+2: worker retrieval applies the scope guard and plural matching', 
   const late = await handle(req({ question: 'Where is my order, it is late' }), env());
   assert.equal(late.status, 200); assert.deepEqual(sentEntries, ['order-tracking']);
 });
+
+// ---- v1.0.2 any-provider tests ----
+const base = () => ({ ALLOWED_ORIGINS: 'https://shop.example', PER_IP_LIMITER: { limit: async () => ({ success: true }) }, SITE_LIMITER: { limit: async () => ({ success: true }) } });
+const good = { answer: 'Check the billing address, then contact your bank.', fallback: false, citationIds: ['card-declined'] };
+const anthropicOut = (text, stop = 'end_turn') => new Response(JSON.stringify({ type: 'message', stop_reason: stop, content: [{ type: 'text', text }] }));
+const chatOut = (text, finish = 'stop') => new Response(JSON.stringify({ choices: [{ finish_reason: finish, message: { role: 'assistant', content: text } }] }));
+
+test('v1.0.2 anthropic: Messages API, x-api-key, version header, cited answer', async () => {
+  let seen;
+  const handle = createHandler(data, async (url, init) => {
+    seen = { url, headers: init.headers, body: JSON.parse(init.body) };
+    return anthropicOut(JSON.stringify(good));
+  });
+  const env = { ...base(), PROVIDER: 'anthropic', API_KEY: 'ak-test', MODEL: 'claude-haiku-4-5' };
+  const response = await handle(req(), env);
+  assert.equal(response.status, 200);
+  assert.equal(seen.url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(seen.headers['x-api-key'], 'ak-test');
+  assert.equal(seen.headers['anthropic-version'], '2023-06-01');
+  assert.equal(seen.headers.Authorization, undefined);
+  assert.equal(seen.body.model, 'claude-haiku-4-5');
+  assert.ok(seen.body.max_tokens <= 900);
+  assert.deepEqual(JSON.parse(seen.body.messages[0].content).entries.map(e => e.id), ['card-declined']);
+  assert.deepEqual((await response.json()).citations, [{ id: 'card-declined', title: 'A declined card' }]);
+});
+test('v1.0.2 anthropic: strips markdown code fences, still enforces citations', async () => {
+  const env = { ...base(), PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'legacy-ak' };
+  const fenced = '```json\n' + JSON.stringify(good) + '\n```';
+  const ok = await createHandler(data, async (url, init) => { assert.equal(init.headers['x-api-key'], 'legacy-ak'); return anthropicOut(fenced); })(req(), { ...env, OPENAI_MODEL: 'claude-haiku-4-5' });
+  assert.equal(ok.status, 200);
+  const bad = await createHandler(data, async () => anthropicOut('```json\n' + JSON.stringify({ ...good, citationIds: ['not-retrieved'] }) + '\n```'))(req(), { ...env, MODEL: 'claude-haiku-4-5' });
+  assert.equal(bad.status, 502);
+  const cut = await createHandler(data, async () => anthropicOut(JSON.stringify(good), 'max_tokens'))(req(), { ...env, MODEL: 'claude-haiku-4-5' });
+  assert.equal(cut.status, 502);
+});
+test('v1.0.2 anthropic: inferred when only ANTHROPIC_API_KEY is set', async () => {
+  let url;
+  const r = await createHandler(data, async (u) => { url = u; return anthropicOut(JSON.stringify(good)); })(req(), { ...base(), ANTHROPIC_API_KEY: 'x', MODEL: 'claude-haiku-4-5' });
+  assert.equal(r.status, 200); assert.equal(url, 'https://api.anthropic.com/v1/messages');
+});
+test('v1.0.2 openai-compatible: API_BASE_URL/chat/completions with Bearer auth and JSON output', async () => {
+  let seen;
+  const handle = createHandler(data, async (url, init) => { seen = { url, headers: init.headers, body: JSON.parse(init.body) }; return chatOut('```\n' + JSON.stringify(good) + '\n```'); });
+  const r = await handle(req(), { ...base(), PROVIDER: 'openai-compatible', API_BASE_URL: 'https://api.example-provider.com/v1/', API_KEY: 'ck', MODEL: 'cheap-model' });
+  assert.equal(r.status, 200);
+  assert.equal(seen.url, 'https://api.example-provider.com/v1/chat/completions');
+  assert.equal(seen.headers.Authorization, 'Bearer ck');
+  assert.equal(seen.body.model, 'cheap-model');
+  assert.equal(seen.body.response_format.type, 'json_object');
+  assert.deepEqual((await r.json()).citations.map(c => c.id), ['card-declined']);
+});
+test('v1.0.2 openai-compatible: API_BASE_URL alone selects it; legacy OPENAI_API_KEY/OPENAI_MODEL work', async () => {
+  let url;
+  const r = await createHandler(data, async (u, init) => { url = u; assert.equal(init.headers.Authorization, 'Bearer test-only'); assert.equal(JSON.parse(init.body).model, 'test-model'); return chatOut(JSON.stringify(good)); })(req(), { ...base(), API_BASE_URL: 'https://compat.example/v1', OPENAI_API_KEY: 'test-only', OPENAI_MODEL: 'test-model' });
+  assert.equal(r.status, 200); assert.equal(url, 'https://compat.example/v1/chat/completions');
+});
+test('v1.0.2 openai-compatible: rejects bad citations, truncation, refusal, non-https base', async () => {
+  const env = { ...base(), PROVIDER: 'openai-compatible', API_BASE_URL: 'https://compat.example/v1', API_KEY: 'ck', MODEL: 'm' };
+  for (const provider of [
+    async () => chatOut(JSON.stringify({ ...good, citationIds: ['forged'] })),
+    async () => chatOut(JSON.stringify({ ...good, citationIds: [] })),
+    async () => chatOut(JSON.stringify(good), 'length'),
+    async () => new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { refusal: 'No', content: null } }] })),
+    async () => chatOut('not json'),
+  ]) assert.equal((await createHandler(data, provider)(req(), env)).status, 502);
+  let calls = 0;
+  const r = await createHandler(data, () => { calls++; })(req(), { ...env, API_BASE_URL: 'http://compat.example/v1' });
+  assert.equal(r.status, 503); assert.equal(calls, 0);
+});
+test('v1.0.2 backwards compatible: legacy OpenAI env still uses Responses API', async () => {
+  let url;
+  const r = await createHandler(data, async (u, init) => { url = u; assert.equal(init.headers.Authorization, 'Bearer test-only'); return output(good); })(req(), env());
+  assert.equal(r.status, 200); assert.equal(url, 'https://api.openai.com/v1/responses');
+});
+test('v1.0.2 openai: explicit PROVIDER=openai with API_KEY and MODEL', async () => {
+  let url;
+  const r = await createHandler(data, async (u, init) => { url = u; assert.equal(init.headers.Authorization, 'Bearer nk'); assert.equal(JSON.parse(init.body).model, 'gpt-4.1-mini'); return output(good); })(req(), { ...base(), PROVIDER: 'openai', API_KEY: 'nk', MODEL: 'gpt-4.1-mini' });
+  assert.equal(r.status, 200); assert.equal(url, 'https://api.openai.com/v1/responses');
+});
+test('v1.0.2 missing key, unknown provider or missing model fails closed before provider', async () => {
+  let calls = 0; const handle = createHandler(data, () => { calls++; });
+  for (const e of [
+    { ...base(), PROVIDER: 'anthropic', MODEL: 'claude-haiku-4-5' },
+    { ...base(), PROVIDER: 'anthropic', OPENAI_API_KEY: 'wrong-provider-key', MODEL: 'claude-haiku-4-5' },
+    { ...base(), PROVIDER: 'openai', MODEL: 'gpt-4.1-mini' },
+    { ...base(), PROVIDER: 'openai-compatible', API_BASE_URL: 'https://compat.example/v1', MODEL: 'm' },
+    { ...base(), PROVIDER: 'something-else', API_KEY: 'k', MODEL: 'm' },
+    { ...base(), PROVIDER: 'anthropic', API_KEY: 'k' },
+  ]) assert.equal((await handle(req(), e)).status, 503);
+  assert.equal(calls, 0);
+});
+test('v1.0.2 origin rejection applies to every provider', async () => {
+  let calls = 0; const handle = createHandler(data, () => { calls++; });
+  for (const PROVIDER of ['anthropic', 'openai', 'openai-compatible']) {
+    const r = await handle(req({}, { headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' } }), { ...base(), PROVIDER, API_KEY: 'k', MODEL: 'm', API_BASE_URL: 'https://compat.example/v1' });
+    assert.equal(r.status, 403);
+  }
+  assert.equal(calls, 0);
+});
+test('v1.0.2 provider errors never leak key or upstream body', async () => {
+  const env = { ...base(), PROVIDER: 'anthropic', API_KEY: 'secret-ak', MODEL: 'm' };
+  for (const provider of [async () => new Response('diag secret-ak', { status: 401 }), async () => { throw new Error('secret-ak'); }, async () => new Response('x'.repeat(65000))]) {
+    const r = await createHandler(data, provider)(req(), env);
+    assert.equal(r.status, 502); assert.ok(!(await r.text()).includes('secret-ak'));
+  }
+});

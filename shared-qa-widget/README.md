@@ -1,6 +1,6 @@
 # Shared Q&A widget
 
-One small widget for two kinds of useful conversation: a résumé with context, or a business FAQ with real policies. Change the two JSON files; keep the same zero-dependency frontend. Deploy the included **BYOK Cloudflare Worker** (`worker.js`, OpenAI Responses API) for live, synthesized, cited answers over your knowledge file; **static mode** works out of the box for instant local preview and automatic outage fallback if the worker or API credits are unavailable.
+One small widget for two kinds of useful conversation: a résumé with context, or a business FAQ with real policies. Change the two JSON files; keep the same zero-dependency frontend. Deploy the included **BYOK Cloudflare Worker** (`worker.js`; works with Anthropic, OpenAI, or any OpenAI-compatible provider) for live, synthesized, cited answers over your knowledge file; **static mode** works out of the box for instant local preview and automatic outage fallback if the worker or API credits are unavailable.
 
 This is the engine contribution for the two kits, not a complete commercial release. Interview packs, independent UX review, buyer packaging and launch approval are separate deliverables. Demo identities, policies and contacts are fictional. Replace them before publishing.
 
@@ -69,26 +69,63 @@ The iframe can scroll for longer answers; adjust its height for your page. Do no
 
 ## How the two modes behave
 
-**BYOK AI Worker (primary)** retrieves up to three approved entries on the worker, then asks the buyer's chosen OpenAI model (`OPENAI_API_KEY`, default `gpt-4.1-mini`) to synthesize a grounded, cited answer. Requests send only the visitor question; caller-provided entries are rejected. Citation IDs must belong to retrieved entries. Refusals, incomplete responses, invalid citations, timeouts and provider errors fail closed; the frontend falls back to a clearly labeled static result if the worker is unavailable. The worker never logs question bodies, model output or secrets.
+**BYOK AI Worker (primary)** retrieves up to three approved entries on the worker, then asks the buyer's chosen model from their chosen provider (`PROVIDER`: `anthropic`, `openai` or `openai-compatible`; key in `API_KEY`, model in `MODEL`; legacy `OPENAI_API_KEY`/`OPENAI_MODEL` still work) to synthesize a grounded, cited answer. The shipped config defaults to Anthropic Claude Haiku (`claude-haiku-4-5`). Requests send only the visitor question; caller-provided entries are rejected. Citation IDs must belong to retrieved entries. Refusals, incomplete responses, invalid citations, timeouts and provider errors fail closed; the frontend falls back to a clearly labeled static result if the worker is unavailable. The worker never logs question bodies, model output or secrets.
 
 **Static (local preview & automatic outage fallback)** uses conservative lexical scoring over titles, tags, question variants and answers, with light plural normalization and the scope guard described above. It displays one entry's exact answer, with an ID · title link that opens that source entry. It does not generate text or infer order status, job fit or policy exceptions. Exact text prevents generated fabrications, but a keyword match can still be irrelevant. Add explicit variants and test out-of-scope questions; unmatched questions show the configured contact fallback.
 
 Citation validation establishes source membership, **not semantic entailment**. Model synthesis can still misinterpret a policy or follow adversarial wording despite instructions. Do not sell BYOK as zero-hallucination. Use static mode for exact approved policy text; verify important details with a human. No end-to-end paid model call was made for this build.
 
+## How to get a safe, budget-capped API key
+
+The BYOK AI Worker needs an API key from an AI provider. Bring whichever key you like: **Anthropic**, **OpenAI**, or **any provider with an OpenAI-compatible API**. You don't need an expensive top-tier model for this job. The worker gives the model a short question and up to three approved entries, so a small, cheap, fast model does it well.
+
+**Recommended cheap models**
+
+| Provider | Model name | Model ID to put in `wrangler.toml` |
+| --- | --- | --- |
+| Anthropic (recommended default) | Claude Haiku | `claude-haiku-4-5` |
+| OpenAI | GPT-4.1 mini | `gpt-4.1-mini` |
+| Any OpenAI-compatible provider | That provider's cheap small model | The model ID from that provider's docs, plus its `API_BASE_URL` |
+
+These small models typically cost a fraction of a penny per question, so even a busy page usually costs well under a dollar a month. Check your provider's current pricing page for exact rates.
+
+The idea is simple: give this widget **its own key with its own small budget**. If the key ever leaked or traffic spiked, the most it could spend is the cap you set, and your other projects and main account stay untouched.
+
+1. **Create a dedicated project and key used ONLY for this widget.** Never reuse your personal key or a key another app uses.
+   - **Anthropic:** sign in at the Anthropic Console (`console.anthropic.com`). Open **Settings**, then **Workspaces**, and create a workspace just for this widget (for example "QA widget"). Switch to that workspace, open **API keys**, click **Create key**, name it, and copy the key right away. Anthropic shows it only once.
+   - **OpenAI:** sign in at the OpenAI Platform (`platform.openai.com`). Open **Settings**, then **Projects**, and create a project just for this widget. Inside that project, open **API keys**, click **Create new secret key**, name it, and copy the key right away.
+   - **Another provider:** look for "projects", "workspaces" or separate API keys in its dashboard, and make one just for this widget.
+2. **Set a hard monthly spend cap (for example $5/month) and turn off automatic reloads.**
+   - **Anthropic:** in your widget's workspace, open **Settings**, then **Limits**, and set a monthly spend limit for that workspace. Under **Billing**, buy a small amount of prepaid credits and leave **auto-reload** turned **off**.
+   - **OpenAI:** open your widget's project, then **Settings**, then **Limits**, and set a monthly budget with the hard limit enforced. Under **Billing**, use prepaid credits and turn **auto recharge** **off**.
+   - **Another provider:** set a spend or budget limit on the key or project if it offers one, and keep auto top-up off.
+   When the cap is reached, the provider stops answering and the widget automatically falls back to your approved static answers, so visitors still get an answer.
+3. **Create a free Cloudflare account** at `dash.cloudflare.com` if you don't have one. The free Workers plan is enough for small sites, and this is where the worker runs.
+4. **Store the key safely as a Cloudflare secret.** From this folder, run:
+
+   ```sh
+   wrangler secret put API_KEY
+   ```
+
+   Paste the key when prompted. **Never** put the key in HTML, `widget.js`, `config.json`, `knowledge.json`, `wrangler.toml`, or anywhere in your site's files, and never commit it to source control. Anyone who views your site can read those files.
+5. **Tell the worker which provider you chose.** In `wrangler.toml`, uncomment the option for your provider and comment out the others: `PROVIDER = "anthropic"` with `MODEL = "claude-haiku-4-5"`, `PROVIDER = "openai"` with `MODEL = "gpt-4.1-mini"`, or `PROVIDER = "openai-compatible"` with that provider's `API_BASE_URL` and model ID.
+
+Provider dashboards change their menus now and then. If a label has moved, look for the same idea: a separate workspace or project, its own API key, and a spending limit.
+
 ## Deploy: live AI answers with the BYOK AI Worker
 
-This is a buyer-owned deployment on Cloudflare's free tier using your own OpenAI key—no service runs on the seller's account. API/Cloudflare usage is billed directly to the buyer's account; static mode remains available for local preview and automatic outage fallback without model calls.
+This is a buyer-owned deployment on Cloudflare's free tier using your own API key (Anthropic, OpenAI, or any OpenAI-compatible provider); no service runs on the seller's account. API/Cloudflare usage is billed directly to the buyer's account; static mode remains available for local preview and automatic outage fallback without model calls.
 
 1. Ensure root `knowledge.json` is the same version served to the browser. Wrangler bundles it into the worker. Updating the browser file alone does not update the worker: redeploy after knowledge changes.
-2. Install Cloudflare Wrangler 4.36+ in your own environment. Set a unique worker name, your exact allowed origins (comma separated, no trailing slashes), and your available Responses/structured-output model in `wrangler.toml`. The example model is configurable, not a model-availability guarantee.
+2. Install Cloudflare Wrangler 4.36+ in your own environment. Set a unique worker name, your exact allowed origins (comma separated, no trailing slashes), and your provider and model in `wrangler.toml` (see the key guide above). The example model is configurable, not a model-availability guarantee.
 3. Choose two rate-limit namespace IDs unique in your Cloudflare account. Keep both `PER_IP_LIMITER` and `SITE_LIMITER` configured. The handler refuses model calls if either is absent.
-4. Set your key with `wrangler secret put OPENAI_API_KEY`. **Never put it in config.json, HTML, source control or browser code.** For local Wrangler development only, use an ignored `.dev.vars` file.
+4. Set your key with `wrangler secret put API_KEY`. **Never put it in config.json, HTML, source control or browser code.** For local Wrangler development only, use an ignored `.dev.vars` file.
 5. Review the deployment and billing settings, then deploy with `wrangler deploy` in your account. Set config `mode` to `byok` and `workerUrl` to `https://YOUR-WORKER.workers.dev/ask`.
 6. Smoke-test from the actual allowed site: good match, no match, provider refusal/outage, rate limit, disallowed origin and citation navigation. Confirm the configured model supports the response schema. This repository's tests mock the provider and bindings; they do not certify a live deployment.
 
 The worker caps question length, request/response size, output tokens and provider timeout. Native rate limits are **approximate per Cloudflare location**, not a strict global budget or daily cap. CORS is a browser boundary, not authentication: a non-browser caller can forge an Origin. IP rotation and multiple locations can evade simple limits. Use provider-side spending controls where available and additional abuse protection for a public commercial deployment; do not claim a hard dollar cap from this implementation.
 
-Privacy: in static mode matching stays in the browser. In BYOK mode, the question and retrieved entries go to the buyer's worker and OpenAI. `store:false` is set; it is not a promise of zero provider retention. Publish a suitable notice and avoid collecting sensitive questions.
+Privacy: in static mode matching stays in the browser. In BYOK mode, the question and retrieved entries go to the buyer's worker and their chosen AI provider. For OpenAI, `store:false` is set; it is not a promise of zero provider retention. Publish a suitable notice and avoid collecting sensitive questions.
 
 ## Reskin with your agent
 
@@ -116,4 +153,5 @@ Tests cover approved-only retrieval, starter questions, no-match, citations, mal
 
 - [Knowledge schema](./schemas/knowledge.schema.json) — local contract.
 - [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) — response shape; application rules still need validation.
+- [Anthropic Messages API](https://docs.anthropic.com/en/api/messages) — used when `PROVIDER = "anthropic"`; the worker asks for JSON and validates it the same way.
 - [Cloudflare rate-limit bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) — per-location approximate limits and binding configuration.

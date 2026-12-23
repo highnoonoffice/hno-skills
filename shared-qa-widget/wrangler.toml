@@ -5,12 +5,37 @@ compatibility_date = "2026-12-01"
 [vars]
 # Exact origins; no paths, wildcards or trailing slash. Replace before deploy.
 ALLOWED_ORIGINS = "https://your-site.example"
-# Choose a model in your account supporting Responses structured outputs.
-OPENAI_MODEL = "gpt-4.1-mini"
-# Secret: wrangler secret put OPENAI_API_KEY
+
+# ---------------------------------------------------------------------------
+# Choose ONE AI provider and the model it should use.
+# Recommended: a cheap, fast small model. See the README section
+# "How to get a safe, budget-capped API key" before you create your key.
+# ---------------------------------------------------------------------------
+
+# Option A (recommended): Anthropic Claude Haiku
+PROVIDER = "anthropic"
+MODEL = "claude-haiku-4-5"
+# Secret: wrangler secret put API_KEY   (paste your Anthropic key)
+
+# Option B: OpenAI GPT-4.1 mini
+# PROVIDER = "openai"
+# MODEL = "gpt-4.1-mini"
+# Secret: wrangler secret put API_KEY   (paste your OpenAI key)
+
+# Option C: any OpenAI-compatible provider (uses <API_BASE_URL>/chat/completions)
+# PROVIDER = "openai-compatible"
+# API_BASE_URL = "https://api.example-provider.com/v1"
+# MODEL = "that-provider-cheap-model-id"
+# Secret: wrangler secret put API_KEY   (paste that provider's key)
+
+# Backwards compatible: if PROVIDER is not set, the worker uses OpenAI when
+# OPENAI_API_KEY / OPENAI_MODEL are configured (as in v1.0.x), or Anthropic
+# when only ANTHROPIC_API_KEY is set. API_KEY takes priority over both.
+# MODEL falls back to OPENAI_MODEL.
 
 # Choose namespace IDs unique within your Cloudflare account.
 # Approximate, per-location limits; NOT a global spending cap.
+# Set a hard monthly spend cap with your AI provider too.
 [[ratelimits]]
 name = "PER_IP_LIMITER"
 namespace_id = "1001"
