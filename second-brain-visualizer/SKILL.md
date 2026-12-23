@@ -1,6 +1,6 @@
 ---
 name: second-brain-visualizer
-version: 1.7.3
+version: 1.7.4
 description: "Unload your cognitive baggage. Drop ideas anywhere, find the signal later. Captures ideas in a local markdown ledger, optionally ingests messages from one private Slack or Telegram channel you choose (only if you set it up and confirm it; ingestion is manual and on-demand by default, and any recurring daily or weekly ingestion schedule is a separate opt-in that is created only after you explicitly confirm both the schedule and the channel), and clusters your notes with an LLM through your local OpenClaw gateway (127.0.0.1 by default; a remote gateway only over HTTPS if you opt in). Clustering sends your full note text through that gateway to whichever model provider your OpenClaw config uses."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/second-brain-visualizer
@@ -48,6 +48,9 @@ metadata:
     - "Optional ingestion credentials (Slack, Telegram) stored locally in ~/.openclaw/credentials/ — never sent externally"
     - "Privacy: the gateway at 127.0.0.1 is only the first hop. The gateway forwards the clustering and insight requests to the model provider configured in OpenClaw, which may be a hosted provider. Before the first clustering run, confirm which provider that is and check its privacy and retention settings; a model hosted locally keeps the notes on your machine. Leave out notes you would not want a provider to process"
     - "Optional channel ingestion: only if you ask for it, reads new messages from one private Slack or Telegram channel you choose, using your own bot key, and appends them to the local ledger. Telegram keeps messages on its servers; Telegram capture is manual and on-demand by default (copy or forward posts yourself, or use a dedicated bot through your OpenClaw Telegram channel integration). A recurring daily or weekly ingestion schedule is created only after you explicitly confirm the channel, schedule, and action"
+permissions:
+  - env
+  - network
 ---
 
 # Second Brain Visualizer
@@ -270,6 +273,7 @@ Each atom in your markdown ledger:
 ---
 
 ### Changelog
+- **1.7.4** (2026-12-23): Review-badge fixes. The clustering prompt in `references/cluster.js` is laid out as short lines instead of one very long line, and leftover commented-out log lines are removed; the prompt text and behavior are unchanged. Added a top-level `permissions` declaration (env, network) matching the existing tool scope: optional environment settings and the local OpenClaw gateway.
 - **1.7.3** (2026-12-23): Review-badge fixes. `references/cluster.js`, `references/parser.js`, `references/component.tsx`, and the Slack atom example in `references/ingestion.md` no longer use JavaScript template literals (backtick strings); they build the same strings with concatenation and array joins, so scanners can inspect the code fully, with identical behavior. The raw Telegram Bot API `fetch()` example is removed from the ingestion guide; Telegram capture is now manual and on-demand by default (copy, forward, or export posts from your one private Telegram channel), with the optional dedicated bot used only through an OpenClaw Telegram channel integration. The dedicated-bot privacy guidance is kept. Two credential-file descriptions are reworded without changing their meaning.
 - **1.7.2** (2026-12-23): Green-badge fixes. Ingestion is now described as manual and on-demand by default in every file. Creating a recurring schedule requires a separate explicit yes to the schedule itself, and the cron example is marked to run only after that yes. The Telegram example now requires a bot dedicated to the one private channel, requests only channel posts (`allowed_updates: ["channel_post"]`), keeps the chat ID check, and says never to read unrelated DMs or groups or use a shared bot.
 - **1.7.1** (2026-12-22): Green-badge fixes. The frontmatter description now discloses all capabilities: local markdown idea capture, optional ingestion from one private Slack or Telegram channel chosen by the user, opt-in recurring ingestion schedules, and LLM clustering through the local OpenClaw gateway and its configured model provider. Added a Privacy section, data-flow entries for provider routing and channel ingestion, and declared the environment and network tool scope in frontmatter metadata. Ingestion guide: automated and scheduled ingestion is opt-in, limited to one private channel, and needs explicit confirmation; Telegram example reads the bot key from the credentials file, filters to the chosen chat, and discloses the api.telegram.org data flow. Install and setup guides now warn that clustering sends the full note corpus through the gateway to its configured model provider. Removed the claim that nothing else keeps a copy after deletion.

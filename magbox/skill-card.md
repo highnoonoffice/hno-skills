@@ -53,7 +53,7 @@ Mitigation: Install a service only when persistent access is intended, run it as
 
 ## Skill Version(s):
 
-0.3.0 (draft; frontmatter, README, and _meta.json say 0.3.0)
+0.3.2
 
 ## Ethical Considerations:
 

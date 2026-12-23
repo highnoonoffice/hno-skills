@@ -1,4 +1,4 @@
-# MagBox 0.3.0
+# MagBox 0.3.2
 
 ## Start Here: Library Prompt
 
