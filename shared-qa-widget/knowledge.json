@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "shipping-times",
+      "title": "Shipping and delivery",
+      "questions": [
+        "How long does shipping take?",
+        "When will my order arrive?"
+      ],
+      "tags": [
+        "shipping",
+        "delivery",
+        "arrive"
+      ],
+      "answer": "Demo policy (domestic shipping within the United States only): orders leave our studio within 2 business days. Standard delivery usually takes another 3\u20135 business days. This answer does not cover international shipping. Contact us if tracking has not updated for 5 business days.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "order-tracking",
+      "title": "Find your order",
+      "questions": [
+        "Where is my order?",
+        "How do I track my order?"
+      ],
+      "tags": [
+        "tracking",
+        "order",
+        "track",
+        "late",
+        "delayed"
+      ],
+      "answer": "Use the tracking link in your dispatch email. This widget cannot access individual orders. If you cannot find the email, contact the team with your order reference; never send payment-card details.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "card-declined",
+      "title": "A declined card",
+      "questions": [
+        "My card was declined.",
+        "Why did my payment fail?"
+      ],
+      "tags": [
+        "card",
+        "declined",
+        "payment",
+        "billing"
+      ],
+      "answer": "Check your billing address and contact your bank if a payment is declined. We cannot see the bank\u2019s reason. Do not send card numbers or security codes to our support team.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "returns",
+      "title": "Returns",
+      "questions": [
+        "Can I return this?",
+        "What is your return policy?"
+      ],
+      "tags": [
+        "return",
+        "returns",
+        "refund"
+      ],
+      "answer": "Demo policy: contact us within 30 days of delivery for unused items in their original packaging. We confirm eligibility and return instructions before you ship. Custom orders are excluded unless faulty.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "contact",
+      "title": "Reach a person",
+      "questions": [
+        "How do I reach a human?"
+      ],
+      "tags": [
+        "human",
+        "contact",
+        "person",
+        "support"
+      ],
+      "answer": "Email hello@example.com. This is a fictional demo contact; replace it before publishing.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "international",
+      "title": "International shipping",
+      "questions": [
+        "Do you ship internationally?",
+        "How long does shipping take to Canada?"
+      ],
+      "tags": [
+        "international",
+        "canada"
+      ],
+      "answer": "Not yet approved.",
+      "status": "draft",
+      "source": {
+        "type": "unknown",
+        "label": "Fictional demo owner interview"
+      }
+    }
+  ]
+}

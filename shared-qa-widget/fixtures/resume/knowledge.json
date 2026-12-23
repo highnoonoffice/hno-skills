@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "project-atlas",
+      "title": "What I built",
+      "questions": [
+        "What did you actually build?",
+        "Tell me about Atlas"
+      ],
+      "tags": [
+        "projects",
+        "atlas",
+        "build",
+        "built"
+      ],
+      "answer": "I led the interface work for Atlas, an internal delivery dashboard. I designed the review flow and shipped the frontend with two engineers. This fictional example is not a real employment claim.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "outcomes",
+      "title": "What changed",
+      "questions": [
+        "What numbers moved?",
+        "What were the outcomes?"
+      ],
+      "tags": [
+        "metrics",
+        "numbers",
+        "outcomes"
+      ],
+      "answer": "The team reported fewer handoff questions after launch. I do not have an approved numeric baseline, so I describe this as a qualitative outcome.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "failure-review",
+      "title": "A failure and its repair",
+      "questions": [
+        "Tell me about a failure."
+      ],
+      "tags": [
+        "failure",
+        "mistake",
+        "repair"
+      ],
+      "answer": "I shipped a status label people misunderstood. We reviewed support notes, changed the label and added a confirmation step. I now test labels with people before release.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "working-style",
+      "title": "How I work",
+      "questions": [
+        "How do you work with a team?"
+      ],
+      "tags": [
+        "team",
+        "collaboration",
+        "work"
+      ],
+      "answer": "I write down the decision, its owner and the next checkpoint. I ask for review early enough that feedback can change the work.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Fictional demo owner interview"
+      }
+    },
+    {
+      "id": "salary",
+      "title": "Salary details",
+      "questions": [
+        "What salary do you want?"
+      ],
+      "tags": [
+        "salary"
+      ],
+      "answer": "Not provided.",
+      "status": "unknown",
+      "source": {
+        "type": "unknown",
+        "label": "Fictional demo owner interview"
+      }
+    }
+  ]
+}

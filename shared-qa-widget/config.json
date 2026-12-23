@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "title": "A good question deserves a clear answer.",
+  "subtitle": "Shipping, returns and the details in between. Answers from a fictional shop\u2019s approved policies.",
+  "accentColor": "#355b46",
+  "placeholder": "What would you like to know?",
+  "starterQuestions": [
+    "Where is my order?",
+    "My card was declined.",
+    "Can I return this?",
+    "How long does shipping take?"
+  ],
+  "contact": {
+    "label": "Get in touch",
+    "url": "mailto:hello@example.com"
+  },
+  "fallbackText": "That is not covered in this knowledge file. Please contact us for an answer.",
+  "mode": "static"
+}
