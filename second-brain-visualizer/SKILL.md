@@ -1,6 +1,6 @@
 ---
 name: second-brain-visualizer
-version: 1.7.5
+version: 1.7.6
 description: "Unload your cognitive baggage. Drop ideas anywhere, find the signal later. Captures ideas in a local markdown ledger, optionally ingests messages from one private Slack or Telegram channel you choose (only if you set it up and confirm it; ingestion is manual and on-demand by default, and any recurring daily or weekly ingestion schedule is a separate opt-in that is created only after you explicitly confirm both the schedule and the channel), and clusters your notes with an LLM through your local OpenClaw gateway (127.0.0.1 by default; a remote gateway only over HTTPS if you opt in). Clustering sends your full note text through that gateway to whichever model provider your OpenClaw config uses."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/second-brain-visualizer
