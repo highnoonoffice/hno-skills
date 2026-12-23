@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "title": "Ask Joseph's Résumé",
+  "subtitle": "Answers from his approved interview file.",
+  "accentColor": "#355b46",
+  "placeholder": "What would you like to know?",
+  "starterQuestions": ["What did you actually build?", "What numbers moved?", "Tell me about a failure.", "Why are you a fit for this role?"],
+  "contact": {"label": "Contact me", "url": "mailto:hello@josephvoelbel.com"},
+  "fallbackText": "I don't have a confirmed answer to that yet — contact me directly.",
+  "mode": "static"
+}

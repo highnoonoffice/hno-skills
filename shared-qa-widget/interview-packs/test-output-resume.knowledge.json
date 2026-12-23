@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "sales-training-impact",
+      "title": "Sales training program outcome",
+      "tags": ["learning-design", "training", "outcomes"],
+      "questions": [
+        "What measurable impact has your training work had?",
+        "Tell me about a project with a real business outcome."
+      ],
+      "answer": "Designed and ran a sales training program reported to drive $2M in sales in two months against a $1.3M target, with 78% completion across 800+ learners, at a prior employer. This figure is carried from source material flagged as unconfirmed (TBC) and has not yet been approved by Joseph as exact — treat as draft until he confirms the number.",
+      "status": "draft",
+      "source": {
+        "type": "document",
+        "label": "Prior resume data, flagged TBC — not yet owner-confirmed"
+      }
+    },
+    {
+      "id": "ai-adoption-scale",
+      "title": "AI tooling adoption and usage",
+      "tags": ["ai", "adoption", "scale"],
+      "questions": [
+        "What's your experience with AI at scale?",
+        "How many people have you gotten using AI tools?"
+      ],
+      "answer": "Built and supported 100+ custom AI assistants used across the org, totaling 2,000+ completions.",
+      "status": "approved",
+      "source": {
+        "type": "document",
+        "label": "Existing resume-qa.json entry: what-i-do-with-ai"
+      }
+    },
+    {
+      "id": "technical-depth-rag",
+      "title": "Technical depth: RAG and prompt engineering",
+      "tags": ["technical", "rag", "prompt-engineering"],
+      "questions": [
+        "What technical AI work have you done hands-on?",
+        "Do you build or just use AI tools?"
+      ],
+      "answer": "Hands-on with RAG chains, prompt engineering, model selection, and building grading rubrics for AI-assisted work.",
+      "status": "approved",
+      "source": {
+        "type": "document",
+        "label": "Existing resume-qa.json entry: rag-technical-work"
+      }
+    },
+    {
+      "id": "consulting-status",
+      "title": "Consulting availability",
+      "tags": ["consulting", "availability"],
+      "questions": ["Do you do consulting?", "Are you available for freelance or consulting work?"],
+      "answer": "Not currently doing consulting work.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Owner interview, Dec 2026"
+      }
+    },
+    {
+      "id": "target-role-next",
+      "title": "Target next role",
+      "tags": ["career-mechanics", "target-role"],
+      "questions": ["What are you looking for next?", "What's your target role?"],
+      "answer": "Not yet established.",
+      "status": "unknown",
+      "source": {
+        "type": "unknown",
+        "label": "Not covered in this interview pass"
+      }
+    },
+    {
+      "id": "salary-expectation",
+      "title": "Salary expectation",
+      "tags": ["career-mechanics", "compensation"],
+      "questions": ["What's your salary range?", "What are you looking to be paid?"],
+      "answer": "Not disclosed.",
+      "status": "unknown",
+      "source": {
+        "type": "unknown",
+        "label": "Buyer has not volunteered a target range"
+      }
+    }
+  ]
+}
