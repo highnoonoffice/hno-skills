@@ -34,16 +34,28 @@ Key flags:
                      voice + synthesis settings match the manifest.
     --overwrite      Allow replacing existing output files (master WAV,
                      MP3, manifest.json, segment WAVs). Default: refuse.
-                     Never allows replacing the input script, even with
-                     this flag.
+                     Never allows replacing or deleting the input script,
+                     even with this flag.
     --no-mp3         Stop after the lossless WAV master (skip MP3 encode).
     --list-voices    Print downloaded voice ids for the model and exit.
 
-Output safety (1.1.1): before anything is written, every planned output
-(manifest.json, <stem>_MASTER.wav, <stem>.mp3, the concat list, and every
-segment WAV) is resolved and compared with the input script, including
-through symlinks and hard links (os.path.samefile). Any collision, or any
-output path that is itself a symlink, stops the run with exit 2. Existing
+Output safety (1.1.1, extended in 1.1.2): before anything is written, every
+planned output (manifest.json, <stem>_MASTER.wav, <stem>.mp3, the concat
+list, and every segment WAV) is resolved and compared with the input
+script, including through symlinks and hard links (os.path.samefile). Any
+collision, or any output path that is itself a symlink, stops the run with
+exit 2.
+
+Stale-segment cleanup (1.1.2): the same upfront check also covers every
+existing file that stale-segment cleanup could delete (each chunk's
+seg_NNNN.wav and stale CLI outputs seg_NNNN_*.wav, plus, with --overwrite,
+leftover segments from an earlier, longer render). If the input script is
+one of those files, sits anywhere inside the segments folder, or any
+cleanup candidate is a symlink, the run is refused with exit 2 before any
+file is written or deleted, even with --overwrite. Right before each
+deletion, cleanup checks again that the file is not a symlink, is not the
+input script (resolved path or os.path.samefile), and resolves to a path
+strictly inside the segments folder; otherwise it stops with exit 2. Existing
 outputs are not replaced unless --overwrite is passed. The one exception
 is --resume of a matching job (same manifest signature and chunk count):
 it may rewrite that job's manifest.json and reuse or finish its own
@@ -186,38 +198,95 @@ def _chunk_artifacts(seg_dir: Path, prefix: str) -> list:
     return sorted(q for q in seg_dir.iterdir() if pat.match(q.name))
 
 
-def clear_stale_chunk_artifacts(seg_dir: Path, prefix: str) -> None:
+class CleanupRefused(Exception):
+    """A stale-segment cleanup candidate failed the input-protection guard."""
+
+
+_SEG_ANY = re.compile(r"seg_(\d+)(?:_.*)?\.wav\Z")
+
+
+def stale_cleanup_candidates(seg_dir: Path) -> list:
+    """Every existing entry in the segments folder that stale-segment
+    cleanup could delete: seg_NNNN.wav and seg_NNNN_*.wav for any NNNN."""
+    try:
+        if not seg_dir.is_dir():
+            return []
+        return sorted(q for q in seg_dir.iterdir() if _SEG_ANY.match(q.name))
+    except OSError:
+        return []
+
+
+def cleanup_guard(q: Path, seg_dir: Path, protected_input) -> str:
+    """Return a refusal message if q must not be deleted, else ''.
+
+    q may be deleted only if it is not a symlink, is not the input script
+    (by resolved path or os.path.samefile), and resolves strictly inside
+    the segments folder."""
+    if q.is_symlink():
+        return f"stale-segment cleanup candidate is a symlink, refusing to delete it: {q}"
+    if protected_input is not None and _same_file(q, Path(protected_input)):
+        return (f"stale-segment cleanup would delete the input script: "
+                f"{q} -> {protected_input}")
+    try:
+        root = seg_dir.resolve()
+        resolved = q.resolve()
+        inside = resolved != root and root in resolved.parents
+    except (OSError, RuntimeError):
+        inside = False
+    if not inside:
+        return f"stale-segment cleanup candidate resolves outside the segments folder: {q}"
+    return ""
+
+
+def _guarded_unlink(q: Path, seg_dir: Path, protected_input) -> None:
+    msg = cleanup_guard(q, seg_dir, protected_input)
+    if msg:
+        raise CleanupRefused(msg)
+    q.unlink()
+
+
+def clear_stale_chunk_artifacts(seg_dir: Path, prefix: str,
+                                protected_input=None) -> None:
     """Remove a chunk's previous segment WAV and any stale CLI outputs
     before re-synthesizing that chunk.
 
     On a re-render (--overwrite, or --resume finishing a chunk that was not
     reused) the old seg_NNNN.wav is still on disk when the CLI writes its
     new seg_NNNN_000.wav. Without this, the lookup below would see both and
-    concatenate them, doubling the chunk (and the whole narration)."""
+    concatenate them, doubling the chunk (and the whole narration).
+
+    Every candidate is checked with cleanup_guard right before it is
+    deleted (never a symlink, never the input script, strictly inside the
+    segments folder)."""
     for q in _chunk_artifacts(seg_dir, prefix):
         if q.is_symlink() or q.is_file():
-            q.unlink()
+            _guarded_unlink(q, seg_dir, protected_input)
 
 
-def remove_segments_from_longer_render(seg_dir: Path, chunk_count: int) -> list:
+def remove_segments_from_longer_render(seg_dir: Path, chunk_count: int,
+                                      protected_input=None) -> list:
     """With --overwrite, drop segment WAVs left by an earlier, longer render
     of this folder (seg_NNNN.wav / seg_NNNN_*.wav with NNNN >= chunk_count).
     They belong to no chunk of the new job and would fail verify_job.py as
-    unlisted leftovers. Only called when --overwrite was passed."""
+    unlisted leftovers. Only called when --overwrite was passed.
+
+    Every candidate is checked with cleanup_guard right before it is
+    deleted (never a symlink, never the input script, strictly inside the
+    segments folder)."""
     if not seg_dir.is_dir():
         return []
-    pat = re.compile(r"seg_(\d+)(?:_.*)?\.wav\Z")
+    pat = _SEG_ANY
     removed = []
     for q in sorted(seg_dir.iterdir()):
         m = pat.match(q.name)
         if m and int(m.group(1)) >= chunk_count and (q.is_symlink() or q.is_file()):
-            q.unlink()
+            _guarded_unlink(q, seg_dir, protected_input)
             removed.append(q.name)
     return removed
 
 
 def synth_chunk(python_bin, model, voice, lang, speed, text, seg_dir, prefix,
-                overwrite: bool = False):
+                overwrite: bool = False, protected_input=None):
     """Synthesize one chunk to a single WAV via the proven CLI.
 
     We drive the CLI once per chunk with --join_audio so its output is
@@ -235,7 +304,7 @@ def synth_chunk(python_bin, model, voice, lang, speed, text, seg_dir, prefix,
         "--output_path", str(seg_dir),
         "--file_prefix", prefix,
     ]
-    clear_stale_chunk_artifacts(seg_dir, prefix)
+    clear_stale_chunk_artifacts(seg_dir, prefix, protected_input)
     r = subprocess.run(cmd, input=text, capture_output=True, text=True, check=False)
     if r.returncode != 0:
         raise RuntimeError(
@@ -249,12 +318,17 @@ def synth_chunk(python_bin, model, voice, lang, speed, text, seg_dir, prefix,
     target = seg_dir / f"{prefix}.wav"
     if len(produced) == 1:
         if produced[0] != target:
+            for q in (produced[0], target):
+                if q.is_symlink() or (protected_input is not None
+                                      and _same_file(q, Path(protected_input))):
+                    raise CleanupRefused(
+                        f"refusing to rename onto or move the input script or a symlink: {q}")
             produced[0].rename(target)
     else:
         _concat_wavs(produced, target, overwrite=overwrite)
         for p in produced:
-            if p != target:
-                p.unlink(missing_ok=True)
+            if p != target and (p.is_symlink() or p.exists()):
+                _guarded_unlink(p, seg_dir, protected_input)
     return target
 
 
@@ -481,10 +555,47 @@ def main():
     cli_leftovers = sorted({q for i in range(len(chunks))
                             for q in seg_dir.glob(f"seg_{i:04d}_*.wav")})
     final_outputs = [master] + ([mp3] if mp3 else [])
+    # Stale-segment cleanup candidates (1.1.2): every existing seg_*.wav in
+    # the segments folder, including leftover higher-numbered segments from
+    # an earlier, longer render that --overwrite would remove. They are
+    # deletion candidates, so they join the input-collision check, and any
+    # of them that is a symlink is refused too.
+    cleanup_candidates = stale_cleanup_candidates(seg_dir)
     planned = [manifest_path] + final_outputs + seg_paths + cli_leftovers
+    for q in cleanup_candidates:
+        if q not in planned:
+            planned.append(q)
     problems = check_output_safety(args.input, planned, final_outputs,
                                    manifest_path, seg_paths + cli_leftovers,
                                    can_resume, args.overwrite)
+    collision = [m for m in problems if "overwrite the input script" in m
+                 or "is a symlink" in m]
+    for q in cleanup_candidates:
+        if q.is_symlink():
+            msg = f"stale-segment cleanup candidate is a symlink, refusing to delete it: {q}"
+            if msg not in problems:
+                problems.append(msg)
+                collision.append(msg)
+        else:
+            msg = cleanup_guard(q, seg_dir, args.input)
+            if msg and "outside" in msg:
+                problems.append(msg)
+                collision.append(msg)
+    # The input script must not live inside the segments folder at all.
+    try:
+        if seg_dir.exists() or seg_dir.is_symlink():
+            in_res = args.input.resolve()
+            seg_res = seg_dir.resolve()
+            if in_res == seg_res or seg_res in in_res.parents:
+                msg = (f"input script is inside the segments folder, which "
+                       f"cleanup may modify: {args.input}")
+                problems.append(msg)
+                collision.append(msg)
+    except (OSError, RuntimeError):
+        pass
+    if collision:
+        # Input-protection refusals are never lifted by --overwrite.
+        problems = collision + [m for m in problems if m not in collision]
     if problems:
         for msg in problems:
             print(f"[refused] {msg}", file=sys.stderr)
@@ -494,7 +605,12 @@ def main():
     seg_dir.mkdir(parents=True, exist_ok=True)
 
     if args.overwrite:
-        dropped = remove_segments_from_longer_render(seg_dir, len(chunks))
+        try:
+            dropped = remove_segments_from_longer_render(seg_dir, len(chunks),
+                                                         args.input)
+        except CleanupRefused as e:
+            print(f"[refused] {e}", file=sys.stderr)
+            sys.exit(2)
         if dropped:
             print(f"[overwrite] removed {len(dropped)} segment file(s) from an "
                   f"earlier, longer render: {', '.join(dropped)}")
@@ -518,7 +634,11 @@ def main():
         try:
             seg = synth_chunk(args.python_bin, args.model, args.voice,
                               args.lang, args.speed, chunk, seg_dir, prefix,
-                              overwrite=args.overwrite)
+                              overwrite=args.overwrite,
+                              protected_input=args.input)
+        except CleanupRefused as e:
+            print(f"[refused] {e}", file=sys.stderr)
+            sys.exit(2)
         except Exception as e:  # noqa: BLE001
             print(f"[synth-error] chunk {i}: {e}", file=sys.stderr)
             sys.exit(4)

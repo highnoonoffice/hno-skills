@@ -174,6 +174,16 @@ weights. Keep these out of any repository you commit.
 
 ## Changelog
 
+- **1.1.2** — Stale-segment cleanup now protects the input script. Before
+  anything is written or deleted, `narrate.py` adds every existing
+  `seg_NNNN.wav` / `seg_NNNN_*.wav` file that cleanup could delete
+  (including leftovers from an earlier, longer render that `--overwrite`
+  removes) to its input-collision check, and refuses with exit 2 if the
+  input script is one of those files, sits anywhere inside the segments
+  folder, or a cleanup candidate is a symlink, even with `--overwrite`.
+  Right before each deletion, cleanup also re-checks that the file is not
+  a symlink, is not the input script (resolved path or hard link), and
+  resolves strictly inside the segments folder.
 - **1.1.1** — Output protection enforced in code. `narrate.py` and
   `assemble_video.py` gain `--overwrite` (off by default), reject output
   paths that alias an input through the same path, a symlink, or a hard

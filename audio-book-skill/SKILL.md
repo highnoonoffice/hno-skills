@@ -12,7 +12,7 @@ description: >
   Python packages from requirements.txt, and the first synthesis downloads
   the Kokoro model (about 330 MB) from Hugging Face. Nothing is uploaded,
   published, or scheduled.
-version: 1.1.1
+version: 1.1.2
 license: MIT-0
 metadata:
   openclaw:
@@ -87,7 +87,8 @@ automatic publishing or upload; thumbnail/artwork generation.
 - `scripts/narrate.py` — narration text → ordered MP3 + lossless WAV master
   + `manifest.json`. Sentence-aware chunking, `--resume`, verification.
   Refuses to write any output over the input script (including through
-  symlinks or hard links) and refuses to replace existing outputs unless
+  symlinks or hard links), and refuses to delete it during stale-segment
+  cleanup (1.1.2). It refuses to replace existing outputs unless
   `--overwrite` is passed after you confirm. `--resume` of a matching job
   may continue that job's own segments and manifest, but still will not
   replace an existing master WAV or MP3 without `--overwrite`.
