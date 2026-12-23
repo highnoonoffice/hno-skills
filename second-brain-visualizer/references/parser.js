@@ -11,7 +11,7 @@ const path = require('path');
 // Configure via environment variables — see references/install.md
 const VAULT   = process.env.OPENCLAW_VAULT || process.env.VAULT_DIR || path.join(process.env.HOME, 'vault');
 const SB_FILE = process.env.SBV_LEDGER_FILE || path.join(VAULT, 'memory/second-brain.md');
-const OUT_FILE = process.env.SBV_ATOMS_FILE || path.join(__dirname, '../data/second-brain-atoms.json');
+const OUT_FILE = process.env.SBV_ATOMS_FILE || path.join(process.cwd(), 'data', 'second-brain-atoms.json');
 
 function parseAtoms(md) {
   const atoms = [];
@@ -37,7 +37,7 @@ function parseAtoms(md) {
     if (!raw || raw === '*(image only)*') continue;
 
     atoms.push({
-      id: `sb-${ts}`,
+      id: ('sb-' + ts),
       ts: parseInt(ts),
       date: dateMatch ? dateMatch[1].trim() : null,
       raw,
@@ -55,7 +55,7 @@ function parseAtoms(md) {
 
 function main() {
   if (!fs.existsSync(SB_FILE)) {
-    console.error(`second-brain.md not found at ${SB_FILE}`);
+    console.error(('second-brain.md not found at ' + SB_FILE));
     process.exit(1);
   }
 
@@ -74,7 +74,7 @@ function main() {
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   fs.writeFileSync(OUT_FILE, JSON.stringify(output, null, 2));
-  // log(`Parsed ${atoms.length} atoms → ${OUT_FILE}`);
+  // log('Parsed ' + atoms.length + ' atoms → ' + OUT_FILE);
 }
 
 main();

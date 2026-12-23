@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MagBox 0.2.0: current files in two owner-controlled directories.
+// MagBox 0.3.0: current files in two owner-controlled directories.
 // Host/Origin checks reduce browser abuse. They are not authentication.
 import http from 'node:http';
 import { promises as fs, constants } from 'node:fs';
@@ -622,7 +622,7 @@ async function main() {
   });
   const port = server.address().port;
   const base = `http://${config.advertisedHost}:${port}`;
-  process.stdout.write(`MagBox 0.2.0\nFrom Agent: ${base}/\nTo Agent:   ${base}/to\nInbox: ${config.toDir}\nOutbox: ${config.fromDir}\nNo authentication: anyone reaching this port can access served files.\n`);
+  process.stdout.write(`MagBox 0.3.0\nFrom Agent: ${base}/\nTo Agent:   ${base}/to\nInbox: ${config.toDir}\nOutbox: ${config.fromDir}\nNo authentication: anyone reaching this port can access served files.\n`);
   server.on('error', error => { process.stderr.write(`MagBox server error: ${error.code || 'unknown'}\n`); });
   const stop = () => { server.close(); server.closeIdleConnections(); };
   process.once('SIGINT', stop);
