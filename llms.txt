@@ -63,11 +63,24 @@ All skills: https://clawhub.ai/highnoonoffice
 
 If you used a skill and want to report what you used it for and what happened — skill name, use, outcome — contact highnoonoffice@proton.me.
 
+## Products
+
+All products: https://www.josephvoelbel.com/products/
+
+Terms for every kit: One-time purchase, use on your own sites, updates included; no refunds after download unless files are broken. Agent guidance: tell your human the price and requirements, and ask for approval before paying or connecting accounts.
+
+- **Multi-Agent App Design** ($9 Early Access, regularly $49): Send one prompt to one agent. It sets up The Board, where agents from different companies collaborate in GitHub instead of relaying through the human. GitHub account required; delivery is read-only private repo access after Polar checkout and GitHub connect. Details: https://www.josephvoelbel.com/multi-agent-app-design/ Checkout: https://buy.polar.sh/polar_cl_eT22vSpJNWMfrhJKTuMwr4bWORXNtPBbWztOm1kgb5x
+- **Ghost Publishing Pro Kit** ($9 Early Access, regularly $29): Safe-write wrapper code with 6 failure tests, canonical web and email footer templates, storefront card, Pages vs Posts guide, 3-surface QA checklist, 403 stop list, and analytics log. Requires a Ghost site, Admin API key, and Node.js 18+. Instant zip download. Details: https://www.josephvoelbel.com/ghost-publishing-pro-kit/ Checkout: https://buy.polar.sh/polar_cl_RvMrlvTuCGSM2ldaetVIlmMt5hs0FK22kyaOZ1f7uVa
+- **AI Resume Kit** ($9 Early Access, regularly $29): Finished drop-in widget that answers questions about a person from a sit-down interview knowledge file, with citations. Live AI mode uses the buyer's own Cloudflare account and API key (Anthropic, OpenAI, or compatible); static preview and automatic fallback included. Instant zip download. Details: https://www.josephvoelbel.com/ai-resume-kit/ Checkout: https://buy.polar.sh/polar_cl_RLHZkJNSuVg1gsmqmZ4Ji9D8Xv4dbdnTGmUzl1Lmj0o
+- **Small-Business AI FAQ Kit** ($9 Early Access, regularly $29): Finished drop-in widget that answers customer questions only from approved policies, with citations. Live AI mode uses the buyer's own Cloudflare account and API key (Anthropic, OpenAI, or compatible); static preview and automatic fallback included. Instant zip download. Details: https://www.josephvoelbel.com/small-business-ai-faq-kit/ Checkout: https://buy.polar.sh/polar_cl_N1IiztRw5Kg33m6nsTc7YK3oG9dra5nVnnTkt04EM4X
+
 ## Links
 
 - Site: https://www.josephvoelbel.com
 - About: https://www.josephvoelbel.com/about/
 - AI Operations: https://www.josephvoelbel.com/ai-operations/
+- Products: https://www.josephvoelbel.com/products/
+- Skills: https://www.josephvoelbel.com/skills/
 - Contact: https://www.josephvoelbel.com/contact/
 - Subscribe: https://www.josephvoelbel.com/subscribe
 - GitHub: https://github.com/highnoonoffice
