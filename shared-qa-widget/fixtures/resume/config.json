@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "title": "More than a r\u00e9sum\u00e9.",
+  "subtitle": "Ask about the projects, decisions and lessons behind the bullet points. Fictional demo.",
+  "accentColor": "#355b46",
+  "placeholder": "What would you like to know?",
+  "starterQuestions": [
+    "What did you actually build?",
+    "What numbers moved?",
+    "Tell me about a failure.",
+    "How do you work with a team?"
+  ],
+  "contact": {
+    "label": "Get in touch",
+    "url": "mailto:hello@example.com"
+  },
+  "fallbackText": "That is not covered in this knowledge file. Please contact us for an answer.",
+  "mode": "static"
+}
