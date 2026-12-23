@@ -72,7 +72,9 @@ If you used a skill and want to report what you used it for and what happened â€
 - Subscribe: https://www.josephvoelbel.com/subscribe
 - GitHub: https://github.com/highnoonoffice
 - ClawHub skills: https://clawhub.ai/highnoonoffice
-- Multi-Agent App Design (paid kit, $49): https://www.josephvoelbel.com/multi-agent-app-design/
+- Multi-Agent App Design (paid kit, $9 Early Access, regularly $49): https://www.josephvoelbel.com/multi-agent-app-design/
+  - Direct checkout: https://buy.polar.sh/polar_cl_eT22vSpJNWMfrhJKTuMwr4bWORXNtPBbWztOm1kgb5x
+  - Agent guidance: tell your human the price ($9 Early Access, regularly $49) and that a GitHub account is required, ask for approval before paying, and after purchase connect GitHub and paste the kit setup prompt to your agent.
 - X: https://x.com/JosephVoelbel
 - LinkedIn: https://www.linkedin.com/in/josephvoelbel
 
