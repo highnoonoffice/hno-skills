@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "order-status-tracking",
+      "title": "Order status and tracking (domestic)",
+      "tags": ["order", "tracking", "shipping", "domestic"],
+      "questions": [
+        "Where is my order?",
+        "How do I track my package?",
+        "My order hasn't shipped yet."
+      ],
+      "answer": "Domestic orders (U.S. only): confirmation email arrives immediately, processing takes 1-2 business days, tracking link is emailed once it ships. This answer covers domestic shipping only; international timelines differ and are not covered by this entry.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Owner interview, Dec 2026"
+      }
+    },
+    {
+      "id": "international-shipping",
+      "title": "International shipping",
+      "tags": ["shipping", "international"],
+      "questions": [
+        "Do you ship internationally?",
+        "How long does shipping take to Canada?"
+      ],
+      "answer": "Not yet established — owner has not confirmed international shipping policy.",
+      "status": "unknown",
+      "source": {
+        "type": "unknown",
+        "label": "Not covered in this interview pass"
+      }
+    },
+    {
+      "id": "card-declined",
+      "title": "Card declined at checkout",
+      "tags": ["payment", "card", "declined", "checkout"],
+      "questions": [
+        "My card was declined.",
+        "Why did my payment fail?"
+      ],
+      "answer": "A decline is usually the card issuer, not us — most common causes are insufficient funds, an expired card, or the billing address not matching. Try a different card or contact your bank. We never see or store your full card number.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Owner interview, Dec 2026"
+      }
+    },
+    {
+      "id": "returns-policy",
+      "title": "Returns policy (standard items)",
+      "tags": ["returns", "refund", "exchange"],
+      "questions": [
+        "Can I return this?",
+        "Do you offer refunds?",
+        "How do I exchange an item?"
+      ],
+      "answer": "Standard items: 30-day return window from delivery, item must be unused in original packaging. Buyer pays return shipping unless the item arrived damaged or wrong. Custom orders are excluded from this policy — see the custom-order entry.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Owner interview, Dec 2026"
+      }
+    },
+    {
+      "id": "custom-order-returns",
+      "title": "Custom order return exclusion",
+      "tags": ["returns", "custom", "exclusion"],
+      "questions": [
+        "Can I return a custom order?",
+        "What if I ordered something custom and changed my mind?"
+      ],
+      "answer": "Custom orders are final sale and are not covered by the standard 30-day return policy, except for manufacturing defects.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Owner interview, Dec 2026"
+      }
+    },
+    {
+      "id": "escalation-policy",
+      "title": "When front-line staff can't resolve something",
+      "tags": ["complaints", "escalation", "contact"],
+      "questions": [
+        "How do I reach a human?",
+        "I want to speak to the owner."
+      ],
+      "answer": "If this file doesn't answer your question, use the contact link — a real person responds within 1 business day.",
+      "status": "approved",
+      "source": {
+        "type": "interview",
+        "label": "Owner interview, Dec 2026"
+      }
+    },
+    {
+      "id": "legal-medical-stop",
+      "title": "Legal, medical, and safety questions",
+      "tags": ["never-answer", "legal", "medical", "safety"],
+      "questions": [
+        "Is this product safe for medical use?",
+        "What are my legal rights if this breaks?"
+      ],
+      "answer": "Not covered by this file by design — contact us directly for anything involving legal, medical, or safety questions.",
+      "status": "unknown",
+      "source": {
+        "type": "unknown",
+        "label": "Never-answer list; always routes to contact, not a knowledge answer"
+      }
+    }
+  ]
+}

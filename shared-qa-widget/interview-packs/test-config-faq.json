@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "title": "Ask Our Shop",
+  "subtitle": "Answers from our approved policy file.",
+  "accentColor": "#355b46",
+  "placeholder": "What would you like to know?",
+  "starterQuestions": ["Where is my order?", "My card was declined.", "Can I return this?", "How long does shipping take?"],
+  "contact": {"label": "Contact us", "url": "mailto:hello@example-shop.com"},
+  "fallbackText": "That's not covered in our knowledge file yet — please contact us.",
+  "mode": "static"
+}
