@@ -1,6 +1,6 @@
 ---
 name: brain-map-visualizer
-version: 3.4.2
+version: 3.4.3
 description: "Visualize how attention moves across your agent's projects. 13 named attention categories. Momentum-ready edges (recentCount/lifetimeCount). Directional flow encoding. Sorted by co-access score. Parses your local session journals and writes a graph JSON; nothing leaves your machine except through API routes you deploy."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/oc-brain-map
@@ -17,7 +17,7 @@ metadata:
         description: Where the parser writes brain-map-projects.json (default data/brain-map-projects.json under the current directory).
         required: false
       - name: BRAIN_MAP_ACCESS_KEY
-        description: Server-side secret your API routes check. Never expose it to the browser. Required for any non-local deployment.
+        description: Server-side secret your API routes check. Never expose it to the browser. Required in every environment, including local development.
         required: false
 ---
 
@@ -61,7 +61,7 @@ Full gates, unchanged: [`references/execution-gates.md`](references/execution-ga
 
 - **`journal_format_check`** — Before running the parser or rebuilding, confirm session journals exist at `memory/journal/YYYY-MM-DD.md` and mention markdown files in the body. If not, bootstrap journal history first (see Bootstrapping Without Journal History).
 - **`workspace_scope`** — `WORKSPACE_DIR` must point at the agent vault only, never a broader system directory.
-- **`network_deployment_secret`** — Before deploying the API routes on any non-localhost host, `BRAIN_MAP_ACCESS_KEY` must be set server-side and the routes must sit behind the app's own login. The routes refuse every request in production when no key is set. Localhost development is exempt.
+- **`network_deployment_secret`** — `BRAIN_MAP_ACCESS_KEY` must be set server-side in every environment, including local development. With no key set, the routes refuse every request. Before deploying the API routes on any non-localhost host, the routes must also sit behind the app's own login.
 - **`rebuild_before_read`** — If the graph has not been rebuilt since the latest journals were written, flag that it may be stale and rebuild before drawing conclusions.
 - **`promotion_intent`** — Promote an Emerging Project only if it appears consistently across 3+ journals with clear thematic coherence; otherwise wait for stronger signal (5+ sessions) or confirm with the user.
 - **No silent overwrites** — Never overwrite an existing journal, script, route, component, or graph JSON without showing what changes and getting an explicit yes. Offer a backup copy first.
@@ -352,7 +352,7 @@ BRAIN_MAP_ACCESS_KEY=your-long-random-key
 ```
 
 - With the key set, a request must send the same value in the `x-brain-map-key` header (compared in constant time).
-- With no key set, the routes answer only on localhost outside production and refuse everything else. They never run open.
+- The key is required in every environment, including local development. Set `BRAIN_MAP_ACCESS_KEY` as a server-side environment variable for local dev too. With no key set, the routes refuse every request. They never run open, and they never trust the request hostname or `Host` header to decide who is local.
 - A browser cannot hold the key safely. For a networked deployment, put the routes behind your app's own login or middleware, and send the key only from server-side code or scripts.
 - `/api/brain-map/rebuild` runs the parser against your configured vault, so restrict it to trusted users.
 
@@ -372,6 +372,7 @@ BRAIN_MAP_ACCESS_KEY=your-long-random-key
 
 ### Changelog
 
+- **3.4.3** (2026-12-23): API access check now always requires `BRAIN_MAP_ACCESS_KEY` and fails closed in every environment, including local development; the old localhost fallback that trusted the request hostname is removed. Example component template literals rewritten as string concatenation, and the journal example file list uses a notes path. No other behavior changes.
 - **3.4.0** (2026-12-22): Library Prompt redesign. Added a copy-paste Library Prompt at the top of SKILL.md that promotes the earlier bootstrap prompt, covering both the journal-history and no-history paths, plus a 5-step walkthrough. Moved the XML execution gates unchanged to `references/execution-gates.md` and kept a plain-language summary of every gate in SKILL.md. Added explicit confirmation before overwriting existing journals, scripts, routes, components, or graph output, and before scheduling rebuilds.
 
 ### License

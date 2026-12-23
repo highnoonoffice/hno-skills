@@ -20,10 +20,10 @@ These are the pre-execution gates for Brain Map Visualizer, moved here unchanged
   </gate>
 
   <gate id="network_deployment_secret" priority="3" severity="hard" scope="pre_deploy">
-    <condition>About to deploy the graph API route on a networked (non-localhost) host</condition>
-    <question>Is BRAIN_MAP_ACCESS_KEY set as a server-side environment variable, and are the API routes behind your own app login?</question>
+    <condition>About to run or deploy the graph API routes, locally or on a networked host</condition>
+    <question>Is BRAIN_MAP_ACCESS_KEY set as a server-side environment variable, and, for any non-localhost deployment, are the API routes behind your own app login?</question>
     <pass_action>Proceed.</pass_action>
-    <fail_action>Stop. The routes refuse every request in production when no key is set. Set BRAIN_MAP_ACCESS_KEY on the server, keep it out of any NEXT_PUBLIC variable and out of browser code, and put the routes behind your own login before any non-localhost deployment. Local development on localhost is exempt.</fail_action>
+    <fail_action>Stop. The routes require BRAIN_MAP_ACCESS_KEY in every environment, including local development, and refuse every request when no key is set. Set BRAIN_MAP_ACCESS_KEY on the server, keep it out of any NEXT_PUBLIC variable and out of browser code, and put the routes behind your own login before any non-localhost deployment.</fail_action>
   </gate>
 
   <gate id="rebuild_before_read" priority="4" severity="soft" scope="pre_interpret">
