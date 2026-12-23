@@ -116,6 +116,52 @@ Provider dashboards change their menus now and then. If a label has moved, look 
 
 This is a buyer-owned deployment on Cloudflare's free tier using your own API key (Anthropic, OpenAI, or any OpenAI-compatible provider); no service runs on the seller's account. API/Cloudflare usage is billed directly to the buyer's account; static mode remains available for local preview and automatic outage fallback without model calls.
 
+### Option A (Recommended): Let your AI agent deploy this for you
+
+You don't have to learn the command line to get live AI answers. Hand this kit to your AI agent (Claude Code, Codex, Cursor, OpenClaw, or any coding or desktop agent) and let it do the technical steps. You do only three things yourself: create two free-to-start accounts if you don't have them, sign in to Cloudflare in your own browser, and create one small, budget-capped API key.
+
+#### 1. What accounts you need (just two)
+
+| Account | What it's for | Cost |
+| --- | --- | --- |
+| **Cloudflare** (free) | Hosts the small AI worker that answers visitors' questions | Free Workers plan is enough for small sites |
+| **An AI API account**: Anthropic, OpenAI, or any OpenAI-compatible provider | Gives the worker a small, cheap model to write answers from your approved `knowledge.json` | Pay per use; small models such as Claude Haiku or GPT-4.1 mini typically cost a fraction of a penny per question |
+
+That's it. If you don't have one or both yet, **your agent can guide you through creating them**, one screen at a time, and then handle all the technical steps for you. Sign-up details for the budget-capped key are in **"How to get a safe, budget-capped API key"** above.
+
+#### 2. How to give your agent safe, scoped permissions to run this for you
+
+- **Keep the agent inside this kit.** Give it access to this kit folder only, plus your site's repository or host *if* you want it to publish the widget page for you. It doesn't need access to anything else on your computer or in your accounts.
+- **Cloudflare: approve access in your browser, never in chat.** Let the agent run `npx wrangler login`. That opens Cloudflare's normal browser sign-in screen, where **you** sign in and approve Workers deploy access. The agent never sees your password. **Never paste your Cloudflare password (or a Cloudflare API token) into a chat.**
+- **AI API key: you create it, and it's capped.** **You** create a dedicated project/key used only for this widget, set a hard monthly spend cap (for example $5/month), and turn automatic reloads/auto-recharge **off**. Then either paste the key directly into the `npx wrangler secret put API_KEY` terminal prompt, or hand that capped key to the agent **only** so it can store it as the worker secret.
+  - Never give the agent your personal or main API key.
+  - Never give it a card or key with no spending cap.
+  - Never put the key in HTML, `widget.js`, `config.json`, `knowledge.json`, `wrangler.toml`, or source control.
+- **If the cap is ever hit, the widget keeps working.** When the monthly cap is reached (or the provider has an outage), the widget automatically falls back to free static FAQ answers from `knowledge.json` instead of breaking, so visitors still get an answer.
+
+#### 3. Copy-paste prompt: "Deploy this kit for me"
+
+Paste this into your agent along with access to this kit folder:
+
+```text
+Deploy this kit for me.
+
+1. Read README.md, wrangler.toml, config.json and knowledge.json in this kit folder. Work only inside this folder (and my site repo/host only if I ask you to publish the widget page).
+2. Check which of the two accounts I already have: a free Cloudflare account, and an AI API account (Anthropic, OpenAI, or any OpenAI-compatible provider). For any I don't have, walk me step by step through signing up, one screen at a time, and wait for me to confirm before moving on.
+3. Run "npx wrangler login" and pause. I will sign in and approve access in my own browser. Never ask me for my Cloudflare password or API token in chat.
+4. Pause and ask me to create a dedicated API key for this widget with a hard monthly spend cap (for example $5/month) and automatic reloads turned off, following "How to get a safe, budget-capped API key" in README.md. Then have me paste it into "npx wrangler secret put API_KEY", or store it as that secret for me. Never ask for my personal or main key, and never put any key in HTML, config.json, knowledge.json, wrangler.toml or source control.
+5. In wrangler.toml, set a unique worker name, ALLOWED_ORIGINS to my live site's exact origin(s) (comma-separated, no trailing slash), PROVIDER and MODEL for the provider I chose, and two rate-limiter namespace IDs (PER_IP_LIMITER and SITE_LIMITER) that are unique in my Cloudflare account.
+6. Confirm API_KEY is stored as a Cloudflare secret, then deploy the worker with "npx wrangler deploy" and note the worker URL.
+7. Update config.json: set "mode": "byok" and "workerUrl" to the live worker URL ending in /ask.
+8. Run "node validate.mjs" and fix any errors.
+9. Ask me a live test question from my allowed site and confirm I get an AI answer with citations. Then verify the fallback: confirm that when the worker can't answer, the widget shows the static answer from knowledge.json instead of breaking.
+10. Tell me what you changed, the live URLs, and anything I still need to do (for example, uploading the widget files to my site host).
+```
+
+Prefer to do it yourself? Follow the manual steps right below.
+
+### Option B: Manual setup
+
 1. Ensure root `knowledge.json` is the same version served to the browser. Wrangler bundles it into the worker. Updating the browser file alone does not update the worker: redeploy after knowledge changes.
 2. Install Cloudflare Wrangler 4.36+ in your own environment. Set a unique worker name, your exact allowed origins (comma separated, no trailing slashes), and your provider and model in `wrangler.toml` (see the key guide above). The example model is configurable, not a model-availability guarantee.
 3. Choose two rate-limit namespace IDs unique in your Cloudflare account. Keep both `PER_IP_LIMITER` and `SITE_LIMITER` configured. The handler refuses model calls if either is absent.
