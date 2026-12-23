@@ -91,7 +91,8 @@
               "url": {
                 "type": "string",
                 "format": "uri",
-                "pattern": "^https?://"
+                "pattern": "^https?://",
+                "description": "Optional HTTP(S) link to the source. When present, the widget shows it as a Source link on that entry under Explore the source entries."
               }
             }
           }

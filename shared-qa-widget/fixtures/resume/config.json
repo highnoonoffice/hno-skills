@@ -14,6 +14,6 @@
     "label": "Get in touch",
     "url": "mailto:hello@example.com"
   },
-  "fallbackText": "That is not covered in this knowledge file. Please contact us for an answer.",
+  "fallbackText": "That is not covered in this knowledge file. Please contact me for an answer.",
   "mode": "static"
 }

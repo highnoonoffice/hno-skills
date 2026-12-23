@@ -68,3 +68,15 @@ test('model can explicitly decline unsupported specifics', async () => {
   const response = await createHandler(data, async () => output({ answer: '', fallback: true, citationIds: [] }))(req(), env());
   assert.deepEqual(await response.json(), { mode: 'byok', answer: '', fallback: true, citations: [] });
 });
+
+test('Maria 1+2: worker retrieval applies the scope guard and plural matching', async () => {
+  let calls = 0, sentEntries = null;
+  const handle = createHandler(data, async (url, init) => { calls++; sentEntries = JSON.parse(JSON.parse(init.body).input).entries.map(e => e.id); return output({ answer: 'Details from the cited entry.', fallback: false, citationIds: sentEntries.slice(0, 1) }); });
+  const canada = await handle(req({ question: 'How long does shipping take to Canada?' }), env());
+  assert.equal((await canada.json()).fallback, true); assert.equal(calls, 0);
+  const refunds = await handle(req({ question: 'Do you offer refunds?' }), env());
+  assert.equal(refunds.status, 200); assert.deepEqual(sentEntries, ['returns']);
+  assert.deepEqual((await refunds.json()).citations.map(c => c.id), ['returns']);
+  const late = await handle(req({ question: 'Where is my order, it is late' }), env());
+  assert.equal(late.status, 200); assert.deepEqual(sentEntries, ['order-tracking']);
+});

@@ -36,3 +36,53 @@ test('matching is deterministic and query order does not change rank', () => {
   assert.equal(retrieve('card declined', k)[0].id, 'card-declined');
   assert.equal(retrieve('declined card', k)[0].id, 'card-declined');
 });
+
+// ---- Regression tests for Maria's review (communication-dashboard PR #1, issuecomment-8004870707) ----
+import { accentPalette, contrastRatio, stem } from '../core.js';
+const configOf = name => JSON.parse(readFileSync(new URL(`../fixtures/${name}/config.json`, import.meta.url)));
+const idOf = r => (r.fallback ? 'FALLBACK' : r.citations[0].id);
+
+test('Maria 1: qualified questions do not borrow an answer with a different scope', () => {
+  const k = fixture('small-biz-faq');
+  for (const q of ['How long does shipping take to Canada?', 'how long does shipping take to canada?', 'shipping to canada', 'How long does shipping take to Germany?', 'How long does shipping take to the UK?']) assert.equal(idOf(staticAnswer(q, k)), 'FALLBACK', q);
+  // The unscoped question still answers, and the approved answer states its scope.
+  const plain = staticAnswer('How long does shipping take?', k);
+  assert.equal(idOf(plain), 'shipping-times');
+  assert.match(plain.answer, /domestic shipping within the United States only/i);
+  assert.match(plain.answer, /does not cover international shipping/i);
+  // Résumé role/date qualifiers: a year the entry does not mention falls back.
+  const r = fixture('resume');
+  assert.equal(idOf(staticAnswer('Tell me about Atlas', r)), 'project-atlas');
+  assert.equal(idOf(staticAnswer('What did you build at Atlas in 2020?', r)), 'FALLBACK');
+});
+test('Maria 2: natural plural and late-order variants match without new overmatches', () => {
+  const k = fixture('small-biz-faq');
+  assert.equal(stem('refunds'), 'refund'); assert.equal(stem('orders'), 'order'); assert.equal(stem('policies'), 'policy');
+  assert.equal(stem('business'), 'business'); assert.equal(stem('atlas'), 'atlas');
+  for (const q of ['Do you offer refunds?', 'Can I get a refund?', 'refunds']) assert.equal(idOf(staticAnswer(q, k)), 'returns', q);
+  for (const q of ['Where is my order, it is late', 'Is my order late?', 'Where are my orders?']) assert.equal(idOf(staticAnswer(q, k)), 'order-tracking', q);
+  assert.equal(idOf(staticAnswer('return an item', k)), 'returns');
+  // Previously correct fallbacks stay fallbacks.
+  for (const q of ['How much does shipping cost?', 'Do you ship internationally?', 'Who won the lunar chess championship?']) assert.equal(staticAnswer(q, k).fallback, true, q);
+  assert.equal(staticAnswer('What salary do you want?', fixture('resume')).fallback, true);
+  assert.equal(idOf(staticAnswer('Can I return a custom order?', k)), 'returns');
+});
+test('Maria 3: optional eyebrow and headingLevel validate, invalid values fail', () => {
+  const c = configOf('resume');
+  assert.equal(validateConfig({ ...c, eyebrow: '', headingLevel: 3 }).headingLevel, 3);
+  assert.equal(validateConfig({ ...c, eyebrow: 'Ask me anything' }).eyebrow, 'Ask me anything');
+  for (const bad of [{ headingLevel: 0 }, { headingLevel: 7 }, { headingLevel: '2' }, { eyebrow: 5 }, { eyebrow: 'x'.repeat(81) }]) assert.throws(() => validateConfig({ ...c, ...bad }));
+});
+test('Maria 5: accent palette derives button and link colors with 4.5:1 contrast', () => {
+  for (const accent of ['#355b46', '#1f3a93', '#f2d16b', '#ffffff', '#000000', '#d6336c', '#7fb3d5']) {
+    const p = accentPalette(accent);
+    assert.equal(p.accent, accent);
+    assert.ok(contrastRatio(p.button, p.onAccent) >= 4.5, accent + ' button');
+    assert.ok(contrastRatio(p.link, '#f7f5ee') >= 4.5, accent + ' link');
+  }
+  assert.equal(accentPalette('#1f3a93').button, '#1f3a93');
+});
+test('Maria 8: résumé fallback speaks as one person', () => {
+  assert.match(configOf('resume').fallbackText, /contact me/);
+  assert.doesNotMatch(configOf('resume').fallbackText, /contact us/);
+});

@@ -16,8 +16,10 @@ Both pages import the **exact same** `widget.js`, `widget.css` and `core.js`. Th
 ## Make it yours
 
 1. Copy your preferred fixture's `config.json` and `knowledge.json` into this directory, replacing the demo files.
-2. Edit the title, subtitle, accent, question placeholder, up to four starter questions and contact link in `config.json`. Leave `mode` as `static` initially.
+2. Edit the title, subtitle, accent, question placeholder, up to four starter questions and contact link in `config.json`. Leave `mode` as `static` initially. `accentColor` colors the answer rule, the Ask button, links and the eyebrow; text colors are chosen automatically to keep at least 4.5:1 contrast. Two optional fields: `eyebrow` (the small label above the title, default "A little more context"; set `""` to remove it) and `headingLevel` (1–6, default 2, so an embedded widget does not add a second `h1` to your page).
 3. Fill `knowledge.json` with owner-reviewed entries. Use question variants in `questions`, concise `tags`, and complete plain-text answers. Preserve qualifications and exceptions.
+
+   **State scope in the answer text.** Every approved answer should say what it covers and what it does not, for example "Domestic shipping within the United States only" or "For the Atlas project, 2023–2024". A keyword match returns the exact answer, so a visitor who adds a qualifier ("…to Canada?", "…in your 2019 role?") must still see the limit in the text. Keep topics you have not confirmed as `draft` or `unknown` entries and name the specific terms involved (countries, roles, dates) in their questions or tags: the matcher treats terms that only unapproved entries mention as known gaps and falls back to contact instead of borrowing a neighbouring answer. It also falls back when a question names a capitalized place, organization or year in mid-sentence that the matched entry does not mention. Simple plurals are normalized (`refunds` matches `refund`), but adding common variants to `questions` is still the most reliable way to catch natural phrasing.
 4. Run `node validate.mjs` (Node 22+) if available. The browser and worker also enforce the runtime contract. Formal schemas are in `schemas/`.
 5. Ask ten hard questions, including unknowns, exceptions and contradictory phrasing. Check every answer against the source and confirm the contact link. Publish only owner-approved content.
 
@@ -35,7 +37,7 @@ Minimal entry:
 }
 ```
 
-The file wraps these entries in `{"schemaVersion":1,"entries":[...]}`. IDs must be unique lowercase letters/digits separated by hyphens. Required entry fields: `id`, `title`, `tags`, `answer`, `status`, `source`. Optional `questions` is an array; optional `source.url` is HTTP(S). Source types: `document`, `interview`, `unknown`. Statuses: `approved`, `draft`, `unknown`. Only approved entries with a non-unknown source can answer. A confidence annotation never replaces owner approval.
+The file wraps these entries in `{"schemaVersion":1,"entries":[...]}`. IDs must be unique lowercase letters/digits separated by hyphens. Required entry fields: `id`, `title`, `tags`, `answer`, `status`, `source`. Optional `questions` is an array; optional `source.url` is HTTP(S) and, when present, is shown as a Source link on that entry under “Explore the source entries”. Source types: `document`, `interview`, `unknown`. Statuses: `approved`, `draft`, `unknown`. Only approved entries with a non-unknown source can answer. A confidence annotation never replaces owner approval.
 
 **All files served to the browser are public**, including draft/unknown entries excluded from matching. Do not ship private transcripts, customer details, card data, credentials, unapproved personal facts or confidential draft material. Remove them before upload. Source metadata is attribution, not independent fact verification.
 
@@ -67,7 +69,7 @@ The iframe can scroll for longer answers; adjust its height for your page. Do no
 
 ## How the two modes behave
 
-**Static** uses conservative lexical scoring over titles, tags, question variants and answers. It displays one entry's exact answer, with an ID/title link that opens that source entry. It does not generate text or infer order status, job fit or policy exceptions. Exact text prevents generated fabrications, but a keyword match can still be irrelevant. This is not semantic understanding and not a guarantee that every question is answered correctly. Add explicit variants and test out-of-scope questions; unmatched questions show the configured contact fallback.
+**Static** uses conservative lexical scoring over titles, tags, question variants and answers, with light plural normalization and the scope guard described above. It displays one entry's exact answer, with an ID · title link that opens that source entry. It does not generate text or infer order status, job fit or policy exceptions. Exact text prevents generated fabrications, but a keyword match can still be irrelevant. This is not semantic understanding and not a guarantee that every question is answered correctly. Add explicit variants and test out-of-scope questions; unmatched questions show the configured contact fallback.
 
 **BYOK** retrieves up to three approved entries on the worker, then asks the buyer's chosen OpenAI model to synthesize an answer. Requests send only the visitor question; caller-provided entries are rejected. Citation IDs must belong to retrieved entries. Refusals, incomplete responses, invalid citations, timeouts and provider errors fail closed; the frontend shows a clearly labeled static result if the worker is unavailable. The worker never logs question bodies, model output or secrets.
 
@@ -92,7 +94,9 @@ Privacy: in static mode matching stays in the browser. In BYOK mode, the questio
 
 Copy this prompt:
 
-> Reskin this Q&A widget to match my site. Keep the data contract, accessible form labels, keyboard focus, 44px targets, source links, no-match/contact behavior and mode disclosures. Edit config.json first. CSS variables in widget.css are --qa-bg, --qa-ink, --qa-accent, --qa-radius and --qa-font. accentColor in config controls --qa-accent; use it for the answer rule, and keep readable button/link colors. Do not add dependencies, tracking, external fonts or invented answers. Show me both fixtures at 375px and desktop before publishing.
+> Reskin this Q&A widget to match my site. Keep the data contract, accessible form labels, keyboard focus, 44px targets, source links, no-match/contact behavior and mode disclosures. Edit config.json first. CSS variables in widget.css are --qa-bg, --qa-ink, --qa-accent, --qa-radius and --qa-font. accentColor in config controls --qa-accent and, through it, the Ask button, link and eyebrow colors (--qa-button, --qa-on-accent, --qa-link), which keep readable contrast automatically. Do not add dependencies, tracking, external fonts or invented answers. Show me both fixtures at 375px and desktop before publishing.
+
+The widget title is an `h2` by default; set `headingLevel` in `config.json` if your page needs a different level. Layout responds to the widget's own width (container queries), so a narrow sidebar stacks the input and Ask button even on a desktop screen.
 
 Shadow DOM isolates internal styles from host-page selectors. Set inherited variables on `[data-qa-host]` or edit the shipped CSS; test contrast after customizations. The iframe uses its own page styles.
 

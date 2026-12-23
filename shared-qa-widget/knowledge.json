@@ -13,7 +13,7 @@
         "delivery",
         "arrive"
       ],
-      "answer": "Demo policy: orders leave our studio within 2 business days. Standard delivery usually takes another 3\u20135 business days. Contact us if tracking has not updated for 5 business days.",
+      "answer": "Demo policy (domestic shipping within the United States only): orders leave our studio within 2 business days. Standard delivery usually takes another 3\u20135 business days. This answer does not cover international shipping. Contact us if tracking has not updated for 5 business days.",
       "status": "approved",
       "source": {
         "type": "interview",
@@ -30,7 +30,9 @@
       "tags": [
         "tracking",
         "order",
-        "track"
+        "track",
+        "late",
+        "delayed"
       ],
       "answer": "Use the tracking link in your dispatch email. This widget cannot access individual orders. If you cannot find the email, contact the team with your order reference; never send payment-card details.",
       "status": "approved",
@@ -101,10 +103,12 @@
       "id": "international",
       "title": "International shipping",
       "questions": [
-        "Do you ship internationally?"
+        "Do you ship internationally?",
+        "How long does shipping take to Canada?"
       ],
       "tags": [
-        "international"
+        "international",
+        "canada"
       ],
       "answer": "Not yet approved.",
       "status": "draft",
