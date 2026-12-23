@@ -1,6 +1,6 @@
 ---
 name: brain-map-visualizer
-version: 3.4.3
+version: 3.4.4
 description: "Visualize how attention moves across your agent's projects. 13 named attention categories. Momentum-ready edges (recentCount/lifetimeCount). Directional flow encoding. Sorted by co-access score. Parses your local session journals and writes a graph JSON; nothing leaves your machine except through API routes you deploy."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/oc-brain-map
@@ -372,6 +372,7 @@ BRAIN_MAP_ACCESS_KEY=your-long-random-key
 
 ### Changelog
 
+- **3.4.4** (2026-12-23): Fix the ClawHub listing display name to "Brain Map Visualizer". No content or behavior changes.
 - **3.4.3** (2026-12-23): API access check now always requires `BRAIN_MAP_ACCESS_KEY` and fails closed in every environment, including local development; the old localhost fallback that trusted the request hostname is removed. Example component template literals rewritten as string concatenation, and the journal example file list uses a notes path. No other behavior changes.
 - **3.4.0** (2026-12-22): Library Prompt redesign. Added a copy-paste Library Prompt at the top of SKILL.md that promotes the earlier bootstrap prompt, covering both the journal-history and no-history paths, plus a 5-step walkthrough. Moved the XML execution gates unchanged to `references/execution-gates.md` and kept a plain-language summary of every gate in SKILL.md. Added explicit confirmation before overwriting existing journals, scripts, routes, components, or graph output, and before scheduling rebuilds.
 
