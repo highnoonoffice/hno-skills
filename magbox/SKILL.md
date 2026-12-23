@@ -3,7 +3,7 @@ name: magbox
 description: "Local dropbox between you and your agent. Move files through two aesthetically pleasing local directories with browser views. A drag-and-drop folder that goes to your agent and a viewable library of what your agent sends to you. Runs one local Node.js server (no packages, no account, no external service), bound to 127.0.0.1 by default; LAN access is an explicit opt-in and has no authentication. Creates the inbox and outbox folders if missing, never overwrites existing files, and removes files only after the user confirms. Optional macOS launchd or Linux systemd user services keep it running only if the user chooses to install them."
 license: MIT
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
   toolScope:
     shell: "Runs node scripts/magbox-server.mjs, plus optional user-level launchctl or systemctl --user commands only when the user asks for a background service."
     files: "Reads and serves regular files in the configured outbox, saves uploads into the configured inbox, and creates those two folders if missing. Never overwrites; cleanup only after the user confirms the exact files."
@@ -107,4 +107,4 @@ policy, or keep loopback and configure a specific private forwarding arrangement
 Loopback binding by itself does not make the service reachable over a VPN.
 MagBox supplies no authentication, TLS, cloud sync, or per-file permissions.
 
-More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
+More from this publisher: High Noon Office kits and skills (https://www.josephvoelbel.com/products/)

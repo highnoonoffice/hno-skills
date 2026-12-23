@@ -1,6 +1,6 @@
 ---
 name: token-cost-time
-version: 0.2.1
+version: 0.2.2
 description: "Estimate LLM task token usage, cost, and duration using rule-based classification and optional local profile data without external dependencies."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/token-cost-time
@@ -121,4 +121,4 @@ MIT-0. Copyright (c) 2026 @highnoonoffice. No attribution required.
 
 Built by Joseph Voelbel / High Noon Office. Questions or want to build on this? josephvoelbel.com/contact
 
-More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
+More from this publisher: High Noon Office kits and skills (https://www.josephvoelbel.com/products/)

@@ -1,6 +1,6 @@
 ---
 name: agent-ready
-version: 1.1.1
+version: 1.1.2
 description: "Audit any personal or brand site for AI agent discoverability and fix what is fixable — structured data, trust anchor pages, llms.txt, crawlability checks, and Ghost-specific deployment patterns. Ghost Pro native. Audits send the site URL to third-party audit sites (ora.sh and optional validators). On Ghost, fixes use a Ghost Custom Integration Admin API key for pages, or a dedicated staff browser session for code injection and redirects, never the owner's own login. Every public page, copy change, code-injection append, redirect, and coding-agent handoff needs the owner's explicit approval, and each change is verified live afterward."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/agent-ready
@@ -396,4 +396,4 @@ runs against a returned PR, are in `references/codex-handoffs.md`.
 - `references/verification-commands.md` — every curl/shell command used across the
   checklist, collected for quick reference during Gate 4 verification.
 
-More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
+More from this publisher: High Noon Office kits and skills (https://www.josephvoelbel.com/products/)

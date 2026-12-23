@@ -1,6 +1,6 @@
 ---
 name: brain-map-visualizer
-version: 3.4.0
+version: 3.4.1
 description: "Visualize how attention moves across your agent's projects. 13 named attention categories. Momentum-ready edges (recentCount/lifetimeCount). Directional flow encoding. Sorted by co-access score. Parses your local session journals and writes a graph JSON; nothing leaves your machine except through API routes you deploy."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/oc-brain-map
@@ -382,4 +382,4 @@ MIT. Copyright (c) 2026 @highnoonoffice. Retain this notice in any distributed v
 
 Built by Joseph Voelbel / High Noon Office. Questions or want to build on this? josephvoelbel.com/contact
 
-More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
+More from this publisher: High Noon Office kits and skills (https://www.josephvoelbel.com/products/)

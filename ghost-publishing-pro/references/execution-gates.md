@@ -70,9 +70,9 @@ These are the mandatory pre-execution gates for Ghost Publishing Pro, moved here
 
   <gate id="image_upload_method" priority="6" severity="soft" scope="pre_image">
     <condition>About to upload an image to Ghost via the /images/upload/ endpoint</condition>
-    <question>Am I using Python requests with multipart/form-data for this specific upload call?</question>
-    <pass_action>Proceed. All other API calls (posts, tags, analytics) use curl or Node.js as normal.</pass_action>
-    <fail_action>Switch to Python requests for the image upload only. curl multipart fails silently on macOS zsh for this endpoint. Browser fetch is blocked by CORS. Everything else in this skill uses curl or Node.js — this exception applies to image upload only.</fail_action>
+    <question>Am I using curl multipart or Python requests with multipart/form-data for this upload call?</question>
+    <pass_action>Proceed. curl multipart (-F file=@... -F purpose=image) to /images/upload/ works correctly on current tooling (verified: macOS, curl 8.7.1, zsh, HTTP 201). All other API calls (posts, tags, analytics) use curl or Node.js as normal.</pass_action>
+    <fail_action>Use curl multipart or Python requests for the image upload, whichever fits the rest of the workflow. The prior claim that curl "silently fails on macOS zsh" for this endpoint was wrong and is retracted. If a real failure is hit on a specific OS/curl version, log the exact version and error before treating it as a platform limitation. Browser fetch is blocked by CORS.</fail_action>
   </gate>
 
 </skill_gates>

@@ -1,6 +1,6 @@
 ---
 name: ghost-publishing-pro
-version: 2.7.1
+version: 2.7.2
 description: "Headless Ghost publishing. Write, audit, and automate your entire Ghost operation from your AI workflow — 18 workflows covering article publishing, newsletter sends (including already-published posts), batch imports, site health audits, email performance, bulk excerpt push, and GSC indexing repair. All writes and authenticated reads use the Ghost Admin API only; the reference also documents public, read-only Content API calls for client-side search. No browser automation. Uses only a dedicated Custom Integration Admin API key, never owner or staff credentials. Deletes (posts, pages, and tags) and newsletter sends require explicit user confirmation. Optional webhook workflows that would share subscriber data with third-party services such as Zapier or Slack are opt-in, disclose the personal data involved, and need the user's explicit confirmation first."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/ghost-publishing-pro
@@ -415,4 +415,4 @@ Built by Joseph Voelbel / High Noon Office. Questions or want to build on this? 
 
 More from High Noon Office: [Crew Handoff](https://clawhub.ai/highnoonoffice/skills/crew-handoff), a free, structured handoff format for running a crew of AI agents.
 
-More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
+More from this publisher: Ghost Publishing Pro Kit, $9 Early Access, regularly $29 (https://buy.polar.sh/polar_cl_RvMrlvTuCGSM2ldaetVIlmMt5hs0FK22kyaOZ1f7uVa). All High Noon Office kits and skills: https://www.josephvoelbel.com/products/

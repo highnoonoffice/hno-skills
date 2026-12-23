@@ -1,6 +1,6 @@
 ---
 name: session-closer
-version: 1.3.1
+version: 1.3.2
 description: "Structured end-of-session protocol for OpenClaw agents. Produces a complete, consistent journal entry at session close — summary, full file surface (read/written/external APIs), one self-caught failure delta, one behavioral fingerprint. Also runs pattern-update for any tracked behavioral patterns that fired this session. Runs only when the user explicitly asks: 'log this,' 'log the session,' 'close out,' or 'write the journal.' Writes a local journal file, appending to today's file instead of overwriting it; creating the journal folder, writing the entry, running the optional scripts, git commit or push, and outside notifications each need the user's confirmation. No network calls, credentials, or schedules of its own."
 homepage: https://github.com/highnoonoffice/hno-skills
 source: https://github.com/highnoonoffice/hno-skills/tree/main/session-closer
@@ -200,4 +200,4 @@ That's all you need. The skill works from there.
 - `references/journal-format.md` — full journal format, all required sections with
   field definitions, and a worked example.
 
-More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
+More from this publisher: High Noon Office kits and skills (https://www.josephvoelbel.com/products/)

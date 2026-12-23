@@ -203,4 +203,4 @@ weights. Keep these out of any repository you commit.
   read aloud by default; `prepare_manuscript.py` refuses to replace an
   existing output without `--overwrite`; stricter `verify_job.py`.
 
-More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
+More from this publisher: High Noon Office kits and skills (https://www.josephvoelbel.com/products/)

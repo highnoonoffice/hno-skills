@@ -12,7 +12,7 @@ description: >
   Python packages from requirements.txt, and the first synthesis downloads
   the Kokoro model (about 330 MB) from Hugging Face. Nothing is uploaded,
   published, or scheduled.
-version: 1.1.2
+version: 1.1.3
 license: MIT-0
 metadata:
   openclaw:
