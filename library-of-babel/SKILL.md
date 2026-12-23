@@ -1,7 +1,7 @@
 ---
 name: library-of-babel
 description: "Bidirectional mathematical engine for Borges' Library of Babel. Finds the permanent hexagon address of any text, reads any page at any coordinate, and scores pages by Shannon entropy. No database, no randomness — same input always produces identical output. Use when asked to locate text in the Library of Babel, generate a page at given coordinates, explore Borges' infinite library concept, or analyze page entropy. Triggers on: find this in the Library of Babel, what is the address of, read a page at coordinates, entropy heatmap, Borges library."
-version: 0.2.0
+version: 0.2.1
 ---
 
 # Library of Babel
@@ -216,3 +216,5 @@ Built by Joseph Voelbel / High Noon Office. Questions or want to build on this? 
 ### Changelog
 
 - **0.2.0** (2026-12-22): Library Prompt redesign. Added a copy-paste Library Prompt, a guided 5-step walkthrough, and Safety Rules (confirm before writing the codex) at the top of SKILL.md, plus a version field in the frontmatter. All lookups, demos, codex contents, and math unchanged.
+
+More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)

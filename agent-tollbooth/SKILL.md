@@ -1,6 +1,6 @@
 ---
 name: agent-tollbooth
-version: 2.3.0
+version: 2.3.1
 description: "Web access privileges for your agent. So your agent stops hitting walls."
 homepage: https://github.com/highnoonoffice/agent-tollbooth
 source: https://github.com/highnoonoffice/agent-tollbooth
@@ -126,3 +126,5 @@ Built by Joseph Voelbel / High Noon Office. Questions or want to build on this? 
 ## Changelog
 
 - **2.3.0** (2026-12-22): Library Prompt redesign. Added a copy-paste Library Prompt and a 5-step setup walkthrough at the top of SKILL.md. Frontmatter version now matches the published release line (it read 2.0.0 inside the 2.2.1 release). Noted that the helper scripts named here are not in the published ClawHub bundle, so agents follow profiles by hand when they are missing. Profile writes now require user review and a yes. All core tollbooth mechanics and the 16 service profiles are unchanged.
+
+More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)

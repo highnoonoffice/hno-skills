@@ -133,3 +133,5 @@ removes those entries from the browser immediately on Refresh.
 Regression tests use only Node built-ins: `node --test tests/magbox.test.mjs`.
 Scanner status is recorded separately with the sandbox delivery; no hosted scan
 or registry publication is performed by these tests.
+
+More from this publisher: Multi-Agent App Design (https://www.josephvoelbel.com/multi-agent-app-design/)
